@@ -123,15 +123,15 @@ export default function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-          <Card>
+           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">New Customers</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium">Low Stock</CardTitle>
+              <Info className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">+23</div>
+              <div className="text-2xl font-bold">{lowStockCount}</div>
               <p className="text-xs text-muted-foreground">
-                +5 since last week
+                {outOfStockCount} items out of stock
               </p>
             </CardContent>
           </Card>
@@ -232,7 +232,7 @@ export default function DashboardPage() {
                   <TableCell className="hidden sm:table-cell">
                     Refund
                   </TableCell>
-                  <TableCell className="hidden sm-table-cell">
+                  <TableCell className="hidden sm:table-cell">
                     <Badge className="text-xs" variant="outline">
                       Declined
                     </Badge>
