@@ -86,6 +86,10 @@ const staffPerformanceConfig = {
 export default function DashboardPage() {
   return (
     <>
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold font-headline">The Corner Shop</h1>
+        <p className="text-muted-foreground">Welcome back, Collins Lagat!</p>
+      </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
