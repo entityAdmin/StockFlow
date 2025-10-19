@@ -1,3 +1,4 @@
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -11,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { users } from "@/lib/data"
 import Link from "next/link"
-import { Settings } from "lucide-react"
+import { Settings, LogOut } from "lucide-react"
 
 // This is a mock implementation. In a real app, you'd get the user from an auth context.
 const user = users.admin;
@@ -37,7 +38,12 @@ export function UserNav() {
             <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
             <DropdownMenuItem>Support</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link href="/">Logout</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild>
+                <Link href="/">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Logout</span>
+                </Link>
+            </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

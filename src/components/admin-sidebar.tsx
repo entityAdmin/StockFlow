@@ -13,6 +13,7 @@ import {
   Settings,
   MessageSquare,
   LogOut,
+  Server,
 } from "lucide-react";
 import AppLogo from "./app-logo";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ const navItems = [
   { href: "/admin/clients", icon: Users, label: "Clients" },
   { href: "/admin/support", icon: LifeBuoy, label: "Support & Tickets" },
   { href: "/admin/reports", icon: FileText, label: "System Reports" },
+  { href: "/admin/logs", icon: Server, label: "System Logs" },
   { href: "/admin/announcements", icon: Bell, label: "Announcements" },
   { href: "/admin/integrations", icon: Plug, label: "Integrations" },
   { href: "/admin/settings", icon: Settings, label: "Platform Settings" },
@@ -48,7 +50,7 @@ export function AdminSidebar() {
                     href={item.href}
                     className={cn(
                         "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8",
-                        (pathname === item.href || pathname.startsWith(item.href)) && "bg-accent text-accent-foreground"
+                        (pathname === item.href || (item.href !== "/admin/dashboard" && pathname.startsWith(item.href))) && "bg-accent text-accent-foreground"
                     )}
                     >
                     <item.icon className="h-5 w-5" />
