@@ -122,7 +122,42 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent>
             <div className="flex justify-end mb-4">
-                <Button><UserPlus className="mr-2 h-4 w-4"/>Invite User</Button>
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button><UserPlus className="mr-2 h-4 w-4"/>Invite User</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Invite User</DialogTitle>
+                            <DialogDescription>
+                                Enter the email and role for the new team member.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="email" className="text-right">Email</Label>
+                                <Input id="email" type="email" placeholder="name@example.com" className="col-span-3" />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="role" className="text-right">Role</Label>
+                                <Select>
+                                    <SelectTrigger className="col-span-3">
+                                        <SelectValue placeholder="Select a role" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="admin">Admin</SelectItem>
+                                        <SelectItem value="staff">Staff</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button type="submit">Send Invitation</Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </div>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
