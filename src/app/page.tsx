@@ -22,10 +22,13 @@ function LandingHeader() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
-                    <Link href="/dashboard">Login as Admin</Link>
+                    <Link href="/admin/dashboard">Login as Admin</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                    <Link href="/dashboard">Login as Staff</Link>
+                    <Link href="/dashboard">Login as Client</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href="/staff/dashboard">Login as Staff</Link>
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
@@ -276,3 +279,5 @@ export default function LandingPage() {
     </div>
   );
 }
+
+    

@@ -1,0 +1,58 @@
+
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  Boxes,
+  ShoppingCart,
+  User,
+} from "lucide-react";
+import AppLogo from "./app-logo";
+import { cn } from "@/lib/utils";
+import { UserNav } from "./user-nav";
+
+const navItems = [
+  { href: "/staff/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/staff/inventory", icon: Boxes, label: "Inventory" },
+  { href: "/staff/sales", icon: ShoppingCart, label: "Sales" },
+  { href: "/staff/profile", icon: User, label: "Profile" },
+];
+
+export function StaffSidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
+        <nav className="flex flex-col items-center gap-4 px-2 sm:py-4">
+            <Link
+            href="/staff/dashboard"
+            className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
+            >
+                <AppLogo />
+                <span className="sr-only">StockFlow Staff</span>
+            </Link>
+
+            {navItems.map((item) => (
+                 <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                        "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8",
+                        (pathname === item.href || pathname.startsWith(item.href)) && "bg-accent text-accent-foreground"
+                    )}
+                    >
+                    <item.icon className="h-5 w-5" />
+                    <span className="sr-only">{item.label}</span>
+                </Link>
+            ))}
+        </nav>
+        <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-4">
+            <UserNav />
+        </nav>
+    </aside>
+  );
+}
+
+    
