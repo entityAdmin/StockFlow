@@ -86,169 +86,165 @@ const staffPerformanceConfig = {
 export default function DashboardPage() {
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        {/* a) Sales Performance Graph */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+              <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">${totalSalesValue.toFixed(2)}</div>
+              <p className="text-xs text-muted-foreground">
+                +20.1% from last month
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Stock</CardTitle>
+              <Boxes className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalStock}</div>
+              <p className="text-xs text-muted-foreground">
+                +10.5% from last month
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Sales</CardTitle>
+              <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">+{sales.length}</div>
+              <p className="text-xs text-muted-foreground">
+                +19% from last month
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">New Customers</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">+23</div>
+              <p className="text-xs text-muted-foreground">
+                +5 since last week
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4">
           <CardHeader>
-            <CardTitle className="font-headline">Sales Performance</CardTitle>
-            <CardDescription>
-                <div className="flex items-center gap-2">
-                    <Info className="h-4 w-4 text-accent" />
-                    <span>Sales are up 12% compared to last week. Your highest revenue day was Thursday.</span>
-                </div>
-            </CardDescription>
+            <CardTitle>Overview</CardTitle>
           </CardHeader>
           <CardContent className="pl-2">
-            <ChartContainer config={salesChartConfig} className="h-[300px] w-full">
-              <LineChart accessibilityLayer data={salesDataForChart} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+            <ChartContainer config={salesChartConfig} className="h-[350px] w-full">
+              <LineChart accessibilityLayer data={salesDataForChart} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
                 <CartesianGrid vertical={false} />
-                <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={8} />
-                <YAxis tickLine={false} axisLine={false} tickMargin={8} tickFormatter={(value) => `$${value/1000}k`} />
-                <ChartTooltip
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  tickFormatter={(value) => `$${value / 1000}K`}
+                />
+                 <ChartTooltip
                   cursor={true}
                   content={<ChartTooltipContent />}
                 />
-                <defs>
-                    <linearGradient id="fillSales" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--color-sales)" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="var(--color-sales)" stopOpacity={0.1}/>
-                    </linearGradient>
-                </defs>
-                <Line type="monotone" dataKey="sales" stroke="var(--color-sales)" strokeWidth={2} dot={{r: 4, strokeWidth: 2, fill: "var(--background)"}} fillOpacity={1} fill="url(#fillSales)" />
+                <Line
+                  dataKey="sales"
+                  type="monotone"
+                  stroke="var(--color-sales)"
+                  strokeWidth={2}
+                  dot={{
+                    fill: "var(--color-sales)",
+                  }}
+                  activeDot={{
+                    r: 6,
+                  }}
+                />
               </LineChart>
             </ChartContainer>
           </CardContent>
         </Card>
-
-        {/* b) Stock Distribution Pie Chart */}
-        <Card className="col-span-4 lg:col-span-3">
+        <Card className="col-span-3">
           <CardHeader>
-            <CardTitle className="font-headline">Stock Distribution</CardTitle>
+            <CardTitle>Recent Sales</CardTitle>
+            <CardDescription>
+              You made {sales.length} sales this month.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="category" className="w-full">
-                <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="category">By Category</TabsTrigger>
-                    <TabsTrigger value="supplier" disabled>By Supplier</TabsTrigger>
-                    <TabsTrigger value="warehouse" disabled>By Warehouse</TabsTrigger>
-                </TabsList>
-                <TabsContent value="category">
-                    <ChartContainer config={stockDistributionConfig} className="mx-auto aspect-square h-[250px]">
-                        <PieChart>
-                             <RechartsTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
-                             <Pie data={stockDistributionData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={60} outerRadius={80} strokeWidth={2}>
-                                {stockDistributionData.map((entry) => (
-                                    <Cell key={`cell-${entry.name}`} fill={entry.fill} />
-                                ))}
-                            </Pie>
-                            <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle" className="fill-foreground text-center">
-                                <tspan x="50%" dy="-0.5em" className="text-2xl font-bold">{totalStock}</tspan>
-                                <tspan x="50%" dy="1.2em" className="text-sm text-muted-foreground">Total Units</tspan>
-                            </text>
-                        </PieChart>
-                    </ChartContainer>
-                </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
-
-        {/* c) Sales by Payment Type */}
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">Sales by Payment</CardTitle>
-                 <CardDescription className="flex items-center gap-2 text-xs">
-                    <Info className="h-3 w-3 text-accent" />
-                    M-PESA accounted for 67% of sales this week.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <ChartContainer config={paymentTypeConfig} className="mx-auto aspect-square h-[150px]">
-                    <PieChart>
-                        <RechartsTooltip content={<ChartTooltipContent hideLabel />} />
-                        <Pie data={paymentTypeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={60} innerRadius={40}>
-                             {paymentTypeData.map((entry) => (
-                                <Cell key={`cell-${entry.name}`} fill={entry.fill} />
-                            ))}
-                        </Pie>
-                    </PieChart>
-                </ChartContainer>
-            </CardContent>
-        </Card>
-
-        {/* d) Inventory Health Status */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-headline">Inventory Health</CardTitle>
-            <CardDescription className="text-destructive text-xs">{lowStockCount} items need restocking soon.</CardDescription>
-          </CardHeader>
-          <CardContent>
-             <ChartContainer config={{}} className="mx-auto aspect-square h-[150px]">
-                <PieChart>
-                    <RechartsTooltip content={<ChartTooltipContent hideLabel />} />
-                    <Pie
-                        data={inventoryHealthData}
-                        dataKey="value"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={50}
-                        outerRadius={60}
-                        startAngle={90}
-                        endAngle={-270}
-                    >
-                         {inventoryHealthData.map((entry) => (
-                            <Cell key={`cell-${entry.status}`} fill={entry.fill} stroke={entry.fill} />
-                        ))}
-                    </Pie>
-                </PieChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-
-         {/* e) Top Products Leaderboard */}
-        <Card className="col-span-4 lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="font-headline">Top Products</CardTitle>
-            <CardDescription>Your best-selling items this month.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Product</TableHead>
-                        <TableHead className="text-right">Revenue</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {products.slice(0,4).map((p, i) => (
-                        <TableRow key={p.id}>
-                            <TableCell className="flex items-center gap-4">
-                                <Image src={p.imageUrl} alt={p.name} width={40} height={40} className="rounded-md object-cover" data-ai-hint={p.imageHint} />
-                                <span className="font-medium">{p.name}</span>
-                            </TableCell>
-                            <TableCell className="text-right">${(p.price * (20 - i*2)).toFixed(2)}</TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
+             <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Customer</TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    Type
+                  </TableHead>
+                  <TableHead className="hidden sm:table-cell">
+                    Status
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell">
+                    Date
+                  </TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <div className="font-medium">Liam Johnson</div>
+                    <div className="hidden text-sm text-muted-foreground md:inline">
+                      liam@example.com
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    Sale
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <Badge className="text-xs" variant="secondary">
+                      Fulfilled
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    2023-06-23
+                  </TableCell>
+                  <TableCell className="text-right">$250.00</TableCell>
+                </TableRow>
+                 <TableRow>
+                  <TableCell>
+                    <div className="font-medium">Olivia Smith</div>
+                    <div className="hidden text-sm text-muted-foreground md:inline">
+                      olivia@example.com
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    Refund
+                  </TableCell>
+                  <TableCell className="hidden sm-table-cell">
+                    <Badge className="text-xs" variant="outline">
+                      Declined
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    2023-06-24
+                  </TableCell>
+                  <TableCell className="text-right">$150.00</TableCell>
+                </TableRow>
+              </TableBody>
             </Table>
           </CardContent>
-        </Card>
-        
-        {/* f) Staff Performance Tracker */}
-        <Card className="col-span-4 lg:col-span-2">
-            <CardHeader>
-                <CardTitle className="font-headline">Staff Performance</CardTitle>
-                <CardDescription>Sales processed by staff members this week.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <ChartContainer config={staffPerformanceConfig} className="h-[200px] w-full">
-                    <BarChart accessibilityLayer data={staffPerformanceData} layout="vertical" margin={{left: -10}}>
-                        <YAxis dataKey="name" type="category" tickLine={false} axisLine={false} tickMargin={8} width={60} />
-                        <XAxis type="number" hide />
-                        <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                        <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
-                    </BarChart>
-                </ChartContainer>
-            </CardContent>
         </Card>
       </div>
     </>
