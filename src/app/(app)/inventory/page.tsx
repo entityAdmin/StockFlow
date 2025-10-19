@@ -36,6 +36,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import * as XLSX from 'xlsx';
 
 
 function StockBadge({ stock }: { stock: number }) {
@@ -49,6 +50,15 @@ function StockBadge({ stock }: { stock: number }) {
 }
 
 export default function InventoryPage() {
+
+  const handleExport = () => {
+    const worksheet = XLSX.utils.json_to_sheet(products);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Products");
+    XLSX.writeFile(workbook, "products.xlsx");
+  };
+
+
   return (
     <>
       <div className="flex items-center">
@@ -72,7 +82,7 @@ export default function InventoryPage() {
               </div>
             </DialogContent>
           </Dialog>
-          <Button size="sm" variant="outline" className="h-7 gap-1">
+          <Button size="sm" variant="outline" className="h-7 gap-1" onClick={handleExport}>
             <File className="h-3.5 w-3.5" />
             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
               Export
@@ -101,7 +111,7 @@ export default function InventoryPage() {
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="sku" className="text-right">SKU</Label>
-                        <Input id="sku" placeholder="Unique product code (e.g. SKU-001)" className="col-span-3" />
+                        <Input id="sku" placeholder="Stock Keeping Unit (e.g. SKU-001)" className="col-span-3" />
                     </div>
                      <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="price" className="text-right">Price</Label>
@@ -201,5 +211,3 @@ export default function InventoryPage() {
     </>
   );
 }
-
-    
