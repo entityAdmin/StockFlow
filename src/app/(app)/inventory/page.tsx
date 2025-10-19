@@ -42,9 +42,8 @@ function StockBadge({ stock }: { stock: number }) {
 
 export default function InventoryPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <div className="flex items-center">
-        <h1 className="text-3xl font-bold font-headline">Inventory</h1>
         <div className="ml-auto flex items-center gap-2">
           <Dialog>
             <DialogTrigger asChild>
@@ -143,6 +142,6 @@ export default function InventoryPage() {
           </div>
         </CardFooter>
       </Card>
-    </div>
+    </>
   );
 }

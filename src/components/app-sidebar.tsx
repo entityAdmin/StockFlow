@@ -18,6 +18,7 @@ import {
   Settings,
   ShoppingCart,
   BarChart3,
+  Home,
 } from "lucide-react";
 import AppLogo from "./app-logo";
 import { UserNav } from "./user-nav";
@@ -35,42 +36,33 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <Sidebar
-      className={cn(
-        "border-r border-border/50 bg-transparent backdrop-blur-lg"
-      )}
-      collapsible="icon"
-      variant="inset"
-    >
-      <SidebarHeader>
-        <AppLogo />
-      </SidebarHeader>
+    <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
+        <nav className="flex flex-col items-center gap-4 px-2 sm:py-4">
+            <Link
+            href="#"
+            className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
+            >
+                <AppLogo />
+                <span className="sr-only">StockFlow</span>
+            </Link>
 
-      <SidebarContent className="p-2">
-        <SidebarMenu>
-          {navItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <Link href={item.href} legacyBehavior passHref>
-                <SidebarMenuButton
-                  as="a"
-                  isActive={pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))}
-                  tooltip={item.label}
-                  className="hover:bg-accent hover:text-accent-foreground data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary/90"
-                >
-                  <item.icon className="h-5 w-5" />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
-              </Link>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarContent>
-
-      <SidebarSeparator />
-
-      <SidebarFooter className="items-center">
-        <UserNav />
-      </SidebarFooter>
-    </Sidebar>
+            {navItems.map((item) => (
+                 <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                        "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8",
+                        (pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))) && "bg-accent text-accent-foreground"
+                    )}
+                    >
+                    <item.icon className="h-5 w-5" />
+                    <span className="sr-only">{item.label}</span>
+                </Link>
+            ))}
+        </nav>
+        <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-4">
+            <UserNav />
+        </nav>
+    </aside>
   );
 }
