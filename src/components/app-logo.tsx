@@ -5,7 +5,6 @@ export default function AppLogo({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-2 text-lg font-bold font-headline text-primary", className)}>
       <Box className="h-6 w-6" />
-      <span>StockFlow</span>
     </div>
   );
 }
