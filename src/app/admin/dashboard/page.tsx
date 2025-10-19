@@ -16,8 +16,9 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, LifeBuoy, AlertTriangle, Radio, BarChart, Server, Database, Mail, Bell } from "lucide-react";
+import { Users, LifeBuoy, AlertTriangle, Radio, Mail, Bell, Server, Database } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, LineChart, XAxis, YAxis, Line, CartesianGrid, PieChart, Pie, Cell } from "@/components/ui/chart";
+import { BarChart } from "recharts";
 
 const chartConfig = {
   latency: { label: "Latency (ms)", color: "hsl(var(--primary))" },
@@ -190,5 +191,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    
