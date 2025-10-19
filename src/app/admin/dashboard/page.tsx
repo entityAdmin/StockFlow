@@ -1,4 +1,5 @@
 
+
 import {
   Card,
   CardContent,
@@ -17,8 +18,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Users, LifeBuoy, AlertTriangle, Radio, Mail, Bell, Server, Database } from "lucide-react";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, LineChart, XAxis, YAxis, Line, CartesianGrid, PieChart, Pie, Cell } from "@/components/ui/chart";
-import { BarChart } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, PieChart, Pie, Cell } from "@/components/ui/chart";
+import { LineChart, BarChart, XAxis, YAxis, Line, CartesianGrid } from "recharts";
 
 const chartConfig = {
   latency: { label: "Latency (ms)", color: "hsl(var(--primary))" },
