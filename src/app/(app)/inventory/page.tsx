@@ -101,11 +101,15 @@ export default function InventoryPage() {
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="sku" className="text-right">SKU</Label>
-                        <Input id="sku" placeholder="e.g. SKU-KB-003" className="col-span-3" />
+                        <Input id="sku" placeholder="Unique product code (e.g. SKU-001)" className="col-span-3" />
                     </div>
                      <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="price" className="text-right">Price</Label>
                         <Input id="price" type="number" placeholder="e.g. $99.99" className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="discount" className="text-right">Discount (%)</Label>
+                        <Input id="discount" type="number" placeholder="e.g. 10" className="col-span-3" />
                     </div>
                      <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="stock" className="text-right">Stock</Label>
