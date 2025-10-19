@@ -270,7 +270,7 @@ export default function LandingPage() {
             <p>&copy; 2025 Thee Entity. All rights reserved.</p>
             <div className="flex justify-center gap-4 mt-2">
                 <Link href="#" className="hover:underline">Privacy</Link>
-                <Link href="#" className="hover:underline">Terms</Link>
+                <Link href="/terms" className="hover:underline">Terms</Link>
                 <Link href="#" className="hover:underline">Support</Link>
             </div>
           </div>
