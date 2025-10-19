@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "ergonomic-chair",
+      "description": "An ergonomic office chair.",
+      "imageUrl": "https://images.unsplash.com/photo-1612372606404-0ab33e7187ee?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxvZmZpY2UlMjBjaGFpcnxlbnwwfHx8fDE3NjA4MjU0NTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "office chair"
+    },
+    {
+      "id": "wireless-keyboard",
+      "description": "A mechanical wireless keyboard.",
+      "imageUrl": "https://images.unsplash.com/photo-1694405156884-dea1ffb40ede?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3aXJlbGVzcyUyMGtleWJvYXJkfGVufDB8fHx8MTc2MDkxMjYxNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "wireless keyboard"
+    },
+    {
+      "id": "desk-lamp",
+      "description": "A modern LED desk lamp.",
+      "imageUrl": "https://images.unsplash.com/photo-1582356630861-61bb9b41f541?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxkZXNrJTIwbGFtcHxlbnwwfHx8fDE3NjA4MjAxNjN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "desk lamp"
+    },
+    {
+      "id": "noise-cancelling-headphones",
+      "description": "Over-ear noise-cancelling headphones.",
+      "imageUrl": "https://images.unsplash.com/photo-1484704849700-f032a568e944?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8aGVhZHBob25lc3xlbnwwfHx8fDE3NjA4NDg4NjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "headphones"
+    },
+    {
+      "id": "smart-mug",
+      "description": "A temperature-controlled smart mug.",
+      "imageUrl": "https://images.unsplash.com/photo-1652422485192-d959b9a8d16e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzbWFydCUyMG11Z3xlbnwwfHx8fDE3NjA5MTI2MTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "smart mug"
+    },
+    {
+      "id": "standing-desk",
+      "description": "An adjustable standing desk.",
+      "imageUrl": "https://images.unsplash.com/photo-1622131095786-f9a233d2c0e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzdGFuZGluZyUyMGRlc2t8ZW58MHx8fHwxNzYwODg2Nzk2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "standing desk"
+    },
+    {
+      "id": "webcam",
+      "description": "A 4K webcam.",
+      "imageUrl": "https://images.unsplash.com/photo-1622750342107-4b60e2704157?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx3ZWJjYW18ZW58MHx8fHwxNzYwOTEyNjE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "webcam"
+    },
+    {
+      "id": "monitor",
+      "description": "A 27-inch 4K monitor.",
+      "imageUrl": "https://images.unsplash.com/photo-1484788984921-03950022c9ef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjb21wdXRlciUyMG1vbml0b3J8ZW58MHx8fHwxNzYwODYyMjM1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "computer monitor"
+    }
+  ]
 }
