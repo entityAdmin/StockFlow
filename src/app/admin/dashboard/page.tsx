@@ -1,4 +1,4 @@
-
+"use client";
 
 import {
   Card,
@@ -19,7 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Users, LifeBuoy, AlertTriangle, Radio, Mail, Bell, Server, Database } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, PieChart, Pie, Cell } from "@/components/ui/chart";
-import { LineChart, BarChart, XAxis, YAxis, Line, CartesianGrid } from "recharts";
+import { LineChart, XAxis, YAxis, Line, CartesianGrid, Tooltip as RechartsTooltip } from "recharts";
 
 const chartConfig = {
   latency: { label: "Latency (ms)", color: "hsl(var(--primary))" },
@@ -137,7 +137,7 @@ export default function AdminDashboardPage() {
                             <Cell key={`cell-${index}`} fill={entry.fill} />
                         ))}
                     </Pie>
-                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <RechartsTooltip content={<ChartTooltipContent />} />
                 </PieChart>
             </ChartContainer>
           </CardContent>

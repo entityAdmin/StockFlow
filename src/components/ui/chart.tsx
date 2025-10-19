@@ -355,6 +355,17 @@ function getPayloadConfigFromPayload(
     : config[key as keyof typeof config]
 }
 
+const BarChart = RechartsPrimitive.BarChart
+const LineChart = RechartsPrimitive.LineChart
+const PieChart = RechartsPrimitive.PieChart
+const Bar = RechartsPrimitive.Bar
+const Line = RechartsPrimitive.Line
+const Pie = RechartsPrimitive.Pie
+const Cell = RechartsPrimitive.Cell
+const XAxis = RechartsPrimitive.XAxis
+const YAxis = RechartsPrimitive.YAxis
+const CartesianGrid = RechartsPrimitive.CartesianGrid
+
 export {
   ChartContainer,
   ChartTooltip,
@@ -362,4 +373,14 @@ export {
   ChartLegend,
   ChartLegendContent,
   ChartStyle,
+  BarChart,
+  LineChart,
+  PieChart,
+  Bar,
+  Line,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid
 }
