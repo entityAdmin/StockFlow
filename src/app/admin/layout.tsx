@@ -1,6 +1,7 @@
 
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { AdminPageHeader } from "@/components/admin-page-header";
+import { AiChatbox } from "@/components/ai-chatbox";
 
 export default function AdminLayout({
   children,
@@ -16,8 +17,7 @@ export default function AdminLayout({
           {children}
         </main>
       </div>
+      <AiChatbox />
     </div>
   );
 }
-
-    
