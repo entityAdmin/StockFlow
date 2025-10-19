@@ -140,7 +140,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <div className="grid gap-4 mt-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4">
           <CardHeader>
             <CardTitle>Overview</CardTitle>
@@ -194,7 +194,7 @@ export default function DashboardPage() {
                 <TableRow>
                   <TableHead>Customer</TableHead>
                   <TableHead className="hidden sm:table-cell">
-                    Type
+                    Transaction ID
                   </TableHead>
                   <TableHead className="hidden sm:table-cell">
                     Status
@@ -208,17 +208,17 @@ export default function DashboardPage() {
               <TableBody>
                 <TableRow>
                   <TableCell>
-                    <div className="font-medium">Liam Johnson</div>
+                    <div className="font-medium">John Doe</div>
                     <div className="hidden text-sm text-muted-foreground md:inline">
-                      liam@example.com
+                      +254712345678
                     </div>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    Sale
+                  <TableCell className="hidden sm:table-cell font-mono text-xs">
+                    SGE4K4Z3A1
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
                     <Badge className="text-xs" variant="secondary">
-                      Fulfilled
+                      Completed
                     </Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
@@ -228,17 +228,17 @@ export default function DashboardPage() {
                 </TableRow>
                  <TableRow>
                   <TableCell>
-                    <div className="font-medium">Olivia Smith</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      olivia@example.com
+                    <div className="font-medium">Jane Smith</div>
+                     <div className="hidden text-sm text-muted-foreground md:inline">
+                      +254798765432
                     </div>
                   </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    Refund
+                  <TableCell className="hidden sm:table-cell font-mono text-xs">
+                    SGE4K4Z3B2
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
-                    <Badge className="text-xs" variant="outline">
-                      Declined
+                    <Badge className="text-xs" variant="destructive">
+                      Failed
                     </Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
