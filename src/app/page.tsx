@@ -2,10 +2,11 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, CheckCircle, BarChart, Zap, Box, Users, Phone, Mail, MessageCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle, BarChart, Zap, Box, Users, Phone, Mail, MessageCircle, ChevronDown } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import Image from 'next/image';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 function LandingHeader() {
   return (
@@ -13,9 +14,21 @@ function LandingHeader() {
       <AppLogo />
       <div className="flex items-center gap-4">
         <ThemeToggle />
-        <Button asChild>
-          <Link href="/dashboard">Login</Link>
-        </Button>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button>
+                Login <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                    <Link href="/dashboard">Login as Admin</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                    <Link href="/dashboard">Login as Staff</Link>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );
