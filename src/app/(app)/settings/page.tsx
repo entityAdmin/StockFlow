@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   Card,
   CardContent,
@@ -17,10 +20,31 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { UserPlus, Wifi } from "lucide-react";
+import { UserPlus, Wifi, Copy } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogClose
+} from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
+    const { toast } = useToast();
+
+    const copyToClipboard = () => {
+        navigator.clipboard.writeText("BIZ-001");
+        toast({
+            title: "Copied to clipboard!",
+            description: "Business ID has been copied.",
+        });
+    }
+
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-bold font-headline">Settings</h1>
@@ -30,22 +54,64 @@ export default function SettingsPage() {
           <CardTitle>Profile</CardTitle>
           <CardDescription>Manage your personal information.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="firstName">First Name</Label>
-              <Input id="firstName" defaultValue="Admin" />
+        <CardContent className="space-y-6">
+          <div className="space-y-4">
+             <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                    <Label>First Name</Label>
+                    <p className="text-muted-foreground">Collins</p>
+                </div>
+                <div className="space-y-1">
+                    <Label>Last Name</Label>
+                    <p className="text-muted-foreground">Lagat</p>
+                </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="lastName">Last Name</Label>
-              <Input id="lastName" defaultValue="User" />
+             <div className="space-y-1">
+                <Label>Email</Label>
+                <p className="text-muted-foreground">collins.lagat@example.com</p>
+            </div>
+             <div className="space-y-1">
+                <Label>Business ID</Label>
+                <div className="flex items-center gap-2">
+                    <p className="text-muted-foreground font-mono">BIZ-001</p>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={copyToClipboard}>
+                        <Copy className="h-4 w-4"/>
+                    </Button>
+                </div>
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" defaultValue="admin@stockflow.com" />
-          </div>
-          <Button>Update Profile</Button>
+          <Dialog>
+            <DialogTrigger asChild>
+                <Button>Edit Profile</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Edit Profile</DialogTitle>
+                    <DialogDescription>
+                        Make changes to your personal information here. Click save when you're done.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="firstName" className="text-right">First Name</Label>
+                        <Input id="firstName" defaultValue="Collins" className="col-span-3" />
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="lastName" className="text-right">Last Name</Label>
+                        <Input id="lastName" defaultValue="Lagat" className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="email" className="text-right">Email</Label>
+                        <Input id="email" type="email" defaultValue="collins.lagat@example.com" className="col-span-3" />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button type="submit">Save changes</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
 
