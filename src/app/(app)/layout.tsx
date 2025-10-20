@@ -1,6 +1,7 @@
 import { AppSidebar } from "@/components/app-sidebar";
 import { PageHeader } from "@/components/page-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { ClientAiChatbox } from "@/components/client-ai-chatbox";
 
 export default function AppLayout({
   children,
@@ -17,6 +18,7 @@ export default function AppLayout({
             {children}
           </main>
         </div>
+        <ClientAiChatbox />
       </div>
     </SidebarProvider>
   );
