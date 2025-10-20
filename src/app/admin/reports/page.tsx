@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, LifeBuoy, AlertTriangle, Radio, Mail, Bell, Server, Database } from "lucide-react";
+import { Radio } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, PieChart, Pie, Cell } from "@/components/ui/chart";
 import { LineChart, XAxis, YAxis, Line, CartesianGrid, Tooltip as RechartsTooltip } from "recharts";
 
@@ -90,8 +90,8 @@ export default function AdminReportsPage() {
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
+        <Card className="col-span-1 lg:col-span-4">
           <CardHeader>
             <CardTitle className="font-headline">API Request Volume</CardTitle>
           </CardHeader>
@@ -107,7 +107,7 @@ export default function AdminReportsPage() {
             </ChartContainer>
           </CardContent>
         </Card>
-        <Card className="col-span-4 lg:col-span-3">
+        <Card className="col-span-1 lg:col-span-3">
           <CardHeader>
             <CardTitle className="font-headline">Error Sources</CardTitle>
           </CardHeader>
@@ -134,7 +134,7 @@ export default function AdminReportsPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Timestamp</TableHead>
+                        <TableHead className="hidden sm:table-cell">Timestamp</TableHead>
                         <TableHead>Service</TableHead>
                         <TableHead>Severity</TableHead>
                         <TableHead>Description</TableHead>
@@ -143,21 +143,21 @@ export default function AdminReportsPage() {
                 </TableHeader>
                 <TableBody>
                     <TableRow>
-                        <TableCell>10:02 AM</TableCell>
+                        <TableCell className="hidden sm:table-cell">10:02 AM</TableCell>
                         <TableCell>API</TableCell>
                         <TableCell><Badge variant="destructive">High</Badge></TableCell>
                         <TableCell>Timeout detected on checkout endpoint</TableCell>
-                        <TableCell><Button variant="outline" size="sm">Restart Node</Button></TableCell>
+                        <TableCell className="text-right"><Button variant="outline" size="sm">Restart Node</Button></TableCell>
                     </TableRow>
                      <TableRow>
-                        <TableCell>10:05 AM</TableCell>
+                        <TableCell className="hidden sm:table-cell">10:05 AM</TableCell>
                         <TableCell>DB</TableCell>
                         <TableCell><Badge variant="secondary" className="bg-yellow-400 text-black">Medium</Badge></TableCell>
                         <TableCell>Delayed response from DB cluster</TableCell>
-                        <TableCell><Button variant="outline" size="sm">View Logs</Button></TableCell>
+                        <TableCell className="text-right"><Button variant="outline" size="sm">View Logs</Button></TableCell>
                     </TableRow>
                      <TableRow>
-                        <TableCell>10:10 AM</TableCell>
+                        <TableCell className="hidden sm:table-cell">10:10 AM</TableCell>
                         <TableCell>All</TableCell>
                         <TableCell><Badge variant="secondary" className="bg-green-500 text-white">Nominal</Badge></TableCell>
                         <TableCell>All systems running normally</TableCell>

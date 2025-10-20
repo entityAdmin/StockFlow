@@ -38,10 +38,7 @@ type CartItem = Product & {
 };
 
 export default function SalesPage() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    { ...products[0], quantity: 1 },
-    { ...products[1], quantity: 2 },
-  ]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
   const subtotal = cartItems.reduce(
     (acc, item) => acc + item.price * item.quantity,
@@ -78,9 +75,9 @@ export default function SalesPage() {
   }
 
   return (
-    <div className="grid flex-1 items-start gap-8 lg:grid-cols-3">
+    <div className="grid flex-1 items-start gap-8 md:grid-cols-3">
       {/* Left Panel: Product Selection */}
-      <div className="lg:col-span-2">
+      <div className="md:col-span-2">
         <h1 className="text-3xl font-bold font-headline mb-6">Point of Sale</h1>
         <Card>
           <CardHeader>
@@ -96,9 +93,9 @@ export default function SalesPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[80px]">Image</TableHead>
+                  <TableHead className="w-[80px] hidden sm:table-cell">Image</TableHead>
                   <TableHead>Product</TableHead>
-                  <TableHead>Stock</TableHead>
+                  <TableHead className="hidden sm:table-cell">Stock</TableHead>
                   <TableHead className="text-right">Price</TableHead>
                   <TableHead className="w-[100px]"></TableHead>
                 </TableRow>
@@ -106,7 +103,7 @@ export default function SalesPage() {
               <TableBody>
                 {products.map((product) => (
                   <TableRow key={product.id}>
-                    <TableCell>
+                    <TableCell className="hidden sm:table-cell">
                       <Image
                         src={product.imageUrl}
                         alt={product.name}
@@ -117,7 +114,7 @@ export default function SalesPage() {
                       />
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
-                    <TableCell>
+                    <TableCell className="hidden sm:table-cell">
                         <Badge variant={product.stock > 10 ? "secondary" : "destructive"}>
                             {product.stock} units
                         </Badge>
@@ -142,7 +139,7 @@ export default function SalesPage() {
           <CardHeader>
             <CardTitle className="font-headline text-2xl">Current Sale</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4 max-h-[40vh] overflow-y-auto pr-4">
+          <CardContent className="flex flex-col gap-4 max-h-[40vh] md:max-h-[50vh] lg:max-h-[60vh] overflow-y-auto pr-4">
             {cartItems.length === 0 ? (
                 <div className="text-center text-muted-foreground py-8">
                     <p>Your cart is empty.</p>
@@ -152,7 +149,7 @@ export default function SalesPage() {
                 cartItems.map((item) => (
               <div
                 key={item.id}
-                className="grid grid-cols-[64px_1fr_auto] items-center gap-4"
+                className="grid grid-cols-[48px_1fr_auto] sm:grid-cols-[64px_1fr_auto] items-center gap-4"
               >
                 <Image
                   alt={item.name}
@@ -175,7 +172,7 @@ export default function SalesPage() {
                   </div>
                 </div>
                 <div className="text-right flex flex-col items-end gap-1">
-                  <p className="font-semibold text-lg">
+                  <p className="font-semibold sm:text-lg">
                     ${(item.price * item.quantity).toFixed(2)}
                   </p>
                   <Button size="icon" variant="ghost" className="h-7 w-7 text-muted-foreground" onClick={() => handleRemoveItem(item.id)}>

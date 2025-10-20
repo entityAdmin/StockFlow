@@ -38,15 +38,15 @@ export default function AdminLogsPage() {
       
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <CardTitle>Event Logs</CardTitle>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
                  <div className="flex items-center space-x-2">
                     <Switch id="critical-only" />
                     <Label htmlFor="critical-only">Critical Only</Label>
                 </div>
                 <Select>
-                    <SelectTrigger className="w-[180px]">
+                    <SelectTrigger className="w-full sm:w-[180px]">
                         <SelectValue placeholder="Filter by user" />
                     </SelectTrigger>
                     <SelectContent>
@@ -55,7 +55,7 @@ export default function AdminLogsPage() {
                         <SelectItem value="system">System</SelectItem>
                     </SelectContent>
                 </Select>
-                 <Button variant="outline"><File className="mr-2 h-4 w-4"/>Export Logs</Button>
+                 <Button variant="outline" className="w-full sm:w-auto"><File className="mr-2 h-4 w-4"/>Export Logs</Button>
             </div>
           </div>
         </CardHeader>
@@ -65,10 +65,10 @@ export default function AdminLogsPage() {
               <TableRow>
                 <TableHead>Timestamp</TableHead>
                 <TableHead>User</TableHead>
-                <TableHead>Action</TableHead>
-                <TableHead>IP Address</TableHead>
+                <TableHead className="hidden sm:table-cell">Action</TableHead>
+                <TableHead className="hidden md:table-cell">IP Address</TableHead>
                 <TableHead>Result</TableHead>
-                <TableHead>Details</TableHead>
+                <TableHead className="text-right">Details</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -76,14 +76,14 @@ export default function AdminLogsPage() {
                 <TableRow key={index}>
                   <TableCell className="font-mono text-xs">{log.timestamp}</TableCell>
                   <TableCell>{log.user}</TableCell>
-                  <TableCell>{log.action}</TableCell>
-                  <TableCell className="font-mono text-xs">{log.ip}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{log.action}</TableCell>
+                  <TableCell className="hidden md:table-cell font-mono text-xs">{log.ip}</TableCell>
                   <TableCell>
                     <Badge variant={log.result === 'Success' ? 'secondary' : 'destructive'} className={log.result === 'Success' ? 'bg-green-500/80' : ''}>
                       {log.result}
                     </Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-right">
                     <Button variant="ghost" size="sm">View</Button>
                   </TableCell>
                 </TableRow>

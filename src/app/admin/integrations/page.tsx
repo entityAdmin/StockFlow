@@ -21,7 +21,7 @@ const integrations = [
 export default function AdminIntegrationsPage() {
   return (
     <div className="flex flex-col gap-6">
-       <div className="flex items-center justify-between">
+       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <h1 className="text-3xl font-bold font-headline">Integrations & API Management</h1>
             <Button><PlusCircle className="mr-2 h-4 w-4"/> Add Integration</Button>
         </div>
@@ -40,7 +40,7 @@ export default function AdminIntegrationsPage() {
                 <CardContent className="space-y-2">
                     <p className="text-sm text-muted-foreground">Last sync: {item.lastSync}</p>
                     <p className="text-sm text-muted-foreground">Success Rate: {item.successRate}</p>
-                     <div className="flex gap-2 pt-2">
+                     <div className="flex gap-2 pt-2 flex-wrap">
                         <Button variant="outline" size="sm">View Logs</Button>
                         <Button variant="secondary" size="sm">Reauthorize</Button>
                     </div>

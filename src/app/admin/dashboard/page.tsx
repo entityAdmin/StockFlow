@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -45,15 +46,15 @@ const clientData = [
 export default function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
-       <div className="flex items-center justify-between">
+       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <h1 className="text-3xl font-bold font-headline">Admin Dashboard</h1>
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex items-center gap-2 text-sm flex-wrap">
                 <Badge variant="secondary" className="bg-green-500/80 text-white">
                     <Radio className="mr-1 h-3 w-3 animate-pulse"/>
                     System Operational
                 </Badge>
-                <span>99.98% Uptime</span>
-                <span><b>1,204</b> Active Users</span>
+                <span className="hidden sm:inline">99.98% Uptime</span>
+                <span className="hidden lg:inline"><b>1,204</b> Active Users</span>
             </div>
         </div>
 
@@ -106,8 +107,8 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
+        <Card className="col-span-1 lg:col-span-4">
           <CardHeader>
             <CardTitle className="font-headline">Platform Performance</CardTitle>
           </CardHeader>
@@ -125,7 +126,7 @@ export default function AdminDashboardPage() {
             </ChartContainer>
           </CardContent>
         </Card>
-        <Card className="col-span-4 lg:col-span-3">
+        <Card className="col-span-1 lg:col-span-3">
           <CardHeader>
             <CardTitle className="font-headline">Client Distribution</CardTitle>
           </CardHeader>
@@ -153,9 +154,9 @@ export default function AdminDashboardPage() {
                 <TableHeader>
                     <TableRow>
                         <TableHead>Client Name</TableHead>
-                        <TableHead>Business ID</TableHead>
+                        <TableHead className="hidden md:table-cell">Business ID</TableHead>
                         <TableHead>Last Active</TableHead>
-                        <TableHead>API Calls Today</TableHead>
+                        <TableHead className="hidden sm:table-cell">API Calls Today</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead><span className="sr-only">Actions</span></TableHead>
                     </TableRow>
@@ -163,27 +164,27 @@ export default function AdminDashboardPage() {
                 <TableBody>
                     <TableRow>
                         <TableCell>The Corner Shop</TableCell>
-                        <TableCell>BIZ-001</TableCell>
+                        <TableCell className="hidden md:table-cell">BIZ-001</TableCell>
                         <TableCell>2 minutes ago</TableCell>
-                        <TableCell>1,204</TableCell>
+                        <TableCell className="hidden sm:table-cell">1,204</TableCell>
                         <TableCell><Badge variant="secondary" className="bg-green-500/80">Active</Badge></TableCell>
-                        <TableCell><Button variant="ghost" size="sm">View Logs</Button></TableCell>
+                        <TableCell className="text-right"><Button variant="ghost" size="sm">View Logs</Button></TableCell>
                     </TableRow>
                      <TableRow>
                         <TableCell>Gadget Heaven</TableCell>
-                        <TableCell>BIZ-002</TableCell>
+                        <TableCell className="hidden md:table-cell">BIZ-002</TableCell>
                         <TableCell>1 hour ago</TableCell>
-                        <TableCell>543</TableCell>
+                        <TableCell className="hidden sm:table-cell">543</TableCell>
                         <TableCell><Badge variant="secondary" className="bg-green-500/80">Active</Badge></TableCell>
-                        <TableCell><Button variant="ghost" size="sm">View Logs</Button></TableCell>
+                        <TableCell className="text-right"><Button variant="ghost" size="sm">View Logs</Button></TableCell>
                     </TableRow>
                      <TableRow>
                         <TableCell>Style Emporium</TableCell>
-                        <TableCell>BIZ-003</TableCell>
+                        <TableCell className="hidden md:table-cell">BIZ-003</TableCell>
                         <TableCell>2 days ago</TableCell>
-                        <TableCell>102</TableCell>
+                        <TableCell className="hidden sm:table-cell">102</TableCell>
                         <TableCell><Badge variant="destructive">Suspended</Badge></TableCell>
-                        <TableCell><Button variant="ghost" size="sm">View Logs</Button></TableCell>
+                        <TableCell className="text-right"><Button variant="ghost" size="sm">View Logs</Button></TableCell>
                     </TableRow>
                 </TableBody>
             </Table>

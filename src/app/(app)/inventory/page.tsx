@@ -73,13 +73,14 @@ export default function InventoryPage() {
 
   return (
     <>
-      <div className="flex items-center">
-        <div className="ml-auto flex items-center gap-2">
+      <div className="flex items-center mb-4 gap-2 flex-wrap">
+        <h1 className="text-2xl sm:text-3xl font-bold font-headline flex-1">Inventory</h1>
+        <div className="flex items-center gap-2">
           <Dialog>
             <DialogTrigger asChild>
               <Button size="sm" variant="outline" className="gap-1">
                 <ScanLine className="h-4 w-4" />
-                Scan Barcode
+                <span className="sr-only sm:not-sr-only">Scan</span>
               </Button>
             </DialogTrigger>
             <DialogContent>
@@ -94,7 +95,7 @@ export default function InventoryPage() {
               </div>
             </DialogContent>
           </Dialog>
-          <Button size="sm" variant="outline" className="h-7 gap-1" onClick={handleExport}>
+          <Button size="sm" variant="outline" className="h-9 gap-1" onClick={handleExport}>
             <File className="h-3.5 w-3.5" />
             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
               Export
@@ -102,7 +103,7 @@ export default function InventoryPage() {
           </Button>
            <Dialog>
             <DialogTrigger asChild>
-              <Button size="sm" className="h-7 gap-1">
+              <Button size="sm" className="h-9 gap-1">
                 <PlusCircle className="h-3.5 w-3.5" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                   Add Product
@@ -172,7 +173,7 @@ export default function InventoryPage() {
                 </TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Price</TableHead>
+                <TableHead className="hidden md:table-cell">Price</TableHead>
                 <TableHead className="hidden md:table-cell">
                   Stock
                 </TableHead>
@@ -200,11 +201,11 @@ export default function InventoryPage() {
                   <TableCell>
                     <StockBadge stock={product.stock} />
                   </TableCell>
-                  <TableCell>${product.price.toFixed(2)}</TableCell>
+                  <TableCell className="hidden md:table-cell">${product.price.toFixed(2)}</TableCell>
                   <TableCell className="hidden md:table-cell">
                     {product.stock}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-right">
                     <Button asChild variant="ghost" size="sm">
                        <Link href={`/inventory/${product.id}`}>View</Link>
                     </Button>

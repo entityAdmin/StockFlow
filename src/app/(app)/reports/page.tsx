@@ -107,10 +107,10 @@ const staffPerformanceConfig = {
 export default function ReportsPage() {
   return (
     <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <h1 className="text-3xl font-bold font-headline">Reports & Analytics</h1>
             <Select defaultValue="last-30-days">
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Select period" />
                 </SelectTrigger>
                 <SelectContent>
@@ -122,9 +122,9 @@ export default function ReportsPage() {
             </Select>
         </div>
         
-       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+       <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-7">
         {/* a) Sales Performance Graph */}
-        <Card className="col-span-4">
+        <Card className="col-span-1 md:col-span-2 lg:col-span-4">
           <CardHeader>
             <CardTitle className="font-headline">Sales Performance</CardTitle>
             <CardDescription>
@@ -157,7 +157,7 @@ export default function ReportsPage() {
         </Card>
 
         {/* b) Stock Distribution Pie Chart */}
-        <Card className="col-span-4 lg:col-span-3">
+        <Card className="col-span-1 md:col-span-2 lg:col-span-3">
           <CardHeader>
             <CardTitle className="font-headline">Stock Distribution</CardTitle>
           </CardHeader>
@@ -189,7 +189,7 @@ export default function ReportsPage() {
         </Card>
 
         {/* c) Sales by Payment Type */}
-        <Card>
+        <Card className="col-span-1">
             <CardHeader>
                 <CardTitle className="font-headline">Sales by Payment</CardTitle>
                  <CardDescription className="flex items-center gap-2 text-xs">
@@ -212,7 +212,7 @@ export default function ReportsPage() {
         </Card>
 
         {/* d) Inventory Health Status */}
-        <Card>
+        <Card className="col-span-1">
           <CardHeader>
             <CardTitle className="font-headline">Inventory Health</CardTitle>
             <CardDescription className="text-destructive text-xs">{lowStockCount} items need restocking soon.</CardDescription>
@@ -241,7 +241,7 @@ export default function ReportsPage() {
         </Card>
 
          {/* e) Top Products Leaderboard */}
-        <Card className="col-span-4 lg:col-span-3">
+        <Card className="col-span-1 md:col-span-2 lg:col-span-3">
           <CardHeader>
             <CardTitle className="font-headline">Top Products</CardTitle>
             <CardDescription>Your best-selling items this month.</CardDescription>
@@ -270,7 +270,7 @@ export default function ReportsPage() {
         </Card>
         
         {/* f) Staff Performance Tracker */}
-        <Card className="col-span-4 lg:col-span-2">
+        <Card className="col-span-1 md:col-span-2 lg:col-span-2">
             <CardHeader>
                 <CardTitle className="font-headline">Staff Performance</CardTitle>
                 <CardDescription>Sales processed by staff members this week.</CardDescription>

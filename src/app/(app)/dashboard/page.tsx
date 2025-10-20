@@ -18,12 +18,9 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { products, sales, salesDataForChart } from "@/lib/data";
-import { DollarSign, Boxes, ShoppingCart, Users, TrendingUp, Info } from "lucide-react";
-import { ChartContainer, ChartTooltip, ChartTooltipContent, BarChart, LineChart, PieChart, XAxis, YAxis, Bar, Line, Pie, Cell, CartesianGrid } from "@/components/ui/chart";
+import { DollarSign, Boxes, ShoppingCart, Info } from "lucide-react";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, LineChart, XAxis, YAxis, Line, CartesianGrid } from "@/components/ui/chart";
 import { ChartConfig } from "@/components/ui/chart";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Image from "next/image";
-import { Tooltip as RechartsTooltip } from 'recharts';
 
 const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
 const totalSalesValue = sales.reduce((sum, sale) => sum + sale.total, 0);
@@ -35,52 +32,8 @@ const salesChartConfig = {
   },
 } satisfies ChartConfig;
 
-const stockDistributionConfig = {
-  furniture: { label: "Furniture", color: "hsl(var(--chart-1))" },
-  electronics: { label: "Electronics", color: "hsl(var(--chart-2))" },
-  lighting: { label: "Lighting", color: "hsl(var(--chart-3))" },
-  kitchenware: { label: "Kitchenware", color: "hsl(var(--chart-4))" },
-} satisfies ChartConfig;
-
-const stockDistributionData = [
-    { name: 'Furniture', value: products.filter(p => p.category === 'Furniture').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-furniture)' },
-    { name: 'Electronics', value: products.filter(p => p.category === 'Electronics').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-electronics)' },
-    { name: 'Lighting', value: products.filter(p => p.category === 'Lighting').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-lighting)' },
-    { name: 'Kitchenware', value: products.filter(p => p.category === 'Kitchenware').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-kitchenware)' },
-].filter(d => d.value > 0);
-
-const paymentTypeConfig = {
-    card: { label: "Card", color: "hsl(var(--chart-1))" },
-    cash: { label: "Cash", color: "hsl(var(--chart-2))" },
-    mobile: { label: "Mobile", color: "hsl(var(--chart-3))" },
-} satisfies ChartConfig;
-
-const paymentTypeData = [
-    { name: 'Card', value: 1, fill: 'var(--color-card)' },
-    { name: 'Cash', value: 1, fill: 'var(--color-cash)' },
-    { name: 'Mobile', value: 1, fill: 'var(--color-mobile)' },
-];
-
 const lowStockCount = products.filter(p => p.stock > 0 && p.stock <= 10).length;
 const outOfStockCount = products.filter(p => p.stock === 0).length;
-const inStockCount = products.length - lowStockCount - outOfStockCount;
-
-const inventoryHealthData = [
-  { status: 'In Stock', value: inStockCount, fill: 'hsl(var(--chart-1))' },
-  { status: 'Low Stock', value: lowStockCount, fill: 'hsl(var(--chart-2))' },
-  { status: 'Out of Stock', value: outOfStockCount, fill: 'hsl(var(--destructive))' },
-]
-
-const staffPerformanceData = [
-    { name: 'Alice', sales: 4500 },
-    { name: 'Bob', sales: 3200 },
-    { name: 'Charlie', sales: 5100 },
-    { name: 'David', sales: 2800 },
-]
-
-const staffPerformanceConfig = {
-    sales: { label: "Sales", color: "hsl(var(--primary))" }
-} satisfies ChartConfig;
 
 
 export default function DashboardPage() {
@@ -140,8 +93,8 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </div>
-        <div className="grid gap-4 mt-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
+        <div className="grid gap-4 mt-4 grid-cols-1 lg:grid-cols-7">
+        <Card className="col-span-1 lg:col-span-4">
           <CardHeader>
             <CardTitle>Overview</CardTitle>
           </CardHeader>
@@ -181,7 +134,7 @@ export default function DashboardPage() {
             </ChartContainer>
           </CardContent>
         </Card>
-        <Card className="col-span-3">
+        <Card className="col-span-1 lg:col-span-3">
           <CardHeader>
             <CardTitle>Recent Sales</CardTitle>
             <CardDescription>

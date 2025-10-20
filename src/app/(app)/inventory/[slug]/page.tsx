@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -110,7 +111,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
 
   return (
     <div className="grid gap-6">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold font-headline">{product.name}</h1>
           <p className="text-muted-foreground">{product.category}</p>
@@ -123,7 +124,7 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <div className="lg:col-span-2 grid gap-6">
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <Image
                 alt={product.name}
                 className="aspect-video w-full rounded-md object-cover"

@@ -33,14 +33,14 @@ const clients = [
 export default function AdminClientsPage() {
   return (
     <div className="flex flex-col gap-6">
-       <div className="flex items-center justify-between">
+       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <h1 className="text-3xl font-bold font-headline">Clients Management</h1>
-            <div className="flex items-center gap-2">
-                <div className="relative">
+            <div className="flex w-full sm:w-auto items-center gap-2">
+                <div className="relative flex-1 sm:flex-initial">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search by name or ID..." className="pl-8" />
+                    <Input placeholder="Search by name or ID..." className="pl-8 w-full sm:w-auto" />
                 </div>
-                <Button><PlusCircle className="mr-2 h-4 w-4"/> Add Client</Button>
+                <Button className="w-full sm:w-auto"><PlusCircle className="mr-2 h-4 w-4"/> Add Client</Button>
             </div>
         </div>
 
@@ -54,11 +54,11 @@ export default function AdminClientsPage() {
                 <TableHeader>
                     <TableRow>
                         <TableHead>Business Name</TableHead>
-                        <TableHead>Owner</TableHead>
-                        <TableHead>Plan</TableHead>
+                        <TableHead className="hidden md:table-cell">Owner</TableHead>
+                        <TableHead className="hidden sm:table-cell">Plan</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead>Created On</TableHead>
-                        <TableHead>Last Active</TableHead>
+                        <TableHead className="hidden lg:table-cell">Created On</TableHead>
+                        <TableHead className="hidden md:table-cell">Last Active</TableHead>
                         <TableHead><span className="sr-only">Actions</span></TableHead>
                     </TableRow>
                 </TableHeader>
@@ -66,16 +66,16 @@ export default function AdminClientsPage() {
                     {clients.map(client => (
                         <TableRow key={client.id}>
                             <TableCell className="font-medium">{client.businessName}</TableCell>
-                            <TableCell>{client.owner}</TableCell>
-                            <TableCell>{client.plan}</TableCell>
+                            <TableCell className="hidden md:table-cell">{client.owner}</TableCell>
+                            <TableCell className="hidden sm:table-cell">{client.plan}</TableCell>
                             <TableCell>
                                 <Badge variant={client.status === 'Active' ? 'secondary' : 'destructive'} className={client.status === 'Active' ? 'bg-green-500/80 text-white' : ''}>
                                     {client.status}
                                 </Badge>
                             </TableCell>
-                            <TableCell>{client.createdOn}</TableCell>
-                            <TableCell>{client.lastActive}</TableCell>
-                            <TableCell>
+                            <TableCell className="hidden lg:table-cell">{client.createdOn}</TableCell>
+                            <TableCell className="hidden md:table-cell">{client.lastActive}</TableCell>
+                            <TableCell className="text-right">
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4"/></Button>

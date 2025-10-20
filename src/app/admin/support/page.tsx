@@ -17,9 +17,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, Paperclip } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 
 const tickets = [
     { id: "#TK-0258", client: "AlphaMart Ltd", avatar: "https://i.pravatar.cc/150?u=alpha", subject: "Unable to scan barcode on checkout", priority: "High", status: "Open", updated: "10m ago" },
@@ -32,9 +31,9 @@ export default function AdminSupportPage() {
     <div className="flex flex-col gap-6">
         <h1 className="text-3xl font-bold font-headline">Support Tickets</h1>
 
-        <div className="grid grid-cols-[250px_1fr] gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-6">
             {/* Filters Sidebar */}
-            <Card>
+            <Card className="hidden md:block">
                 <CardHeader>
                     <CardTitle>Filters</CardTitle>
                 </CardHeader>
@@ -59,14 +58,14 @@ export default function AdminSupportPage() {
             {/* Main Content */}
             <div className="col-span-1">
                 <Tabs defaultValue="all">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
                         <TabsList>
                             <TabsTrigger value="all">All</TabsTrigger>
                             <TabsTrigger value="open">Open</TabsTrigger>
                             <TabsTrigger value="in-progress">In Progress</TabsTrigger>
                             <TabsTrigger value="resolved">Resolved</TabsTrigger>
                         </TabsList>
-                        <div className="relative">
+                        <div className="relative w-full sm:w-auto">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input placeholder="Search tickets..." className="pl-8" />
                         </div>
@@ -74,7 +73,7 @@ export default function AdminSupportPage() {
                     <TabsContent value="all" className="space-y-4">
                        {tickets.map(ticket => (
                             <Card key={ticket.id}>
-                                <CardHeader className="flex flex-row items-start gap-4 space-y-0">
+                                <CardHeader className="flex flex-col sm:flex-row items-start gap-4 space-y-0">
                                     <Avatar>
                                         <AvatarImage src={ticket.avatar} />
                                         <AvatarFallback>{ticket.client.charAt(0)}</AvatarFallback>
@@ -83,7 +82,7 @@ export default function AdminSupportPage() {
                                         <CardTitle>{ticket.subject}</CardTitle>
                                         <CardDescription>{ticket.client} - Updated {ticket.updated}</CardDescription>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2 pt-2 sm:pt-0">
                                         <Badge variant={ticket.priority === 'High' ? 'destructive' : 'secondary'}>{ticket.priority}</Badge>
                                         <Badge variant="outline">{ticket.status}</Badge>
                                     </div>
@@ -91,7 +90,7 @@ export default function AdminSupportPage() {
                                 <CardContent>
                                     <p className="text-sm text-muted-foreground">Hey team, we're having an issue with our barcode scanner at the main checkout counter. It's not registering any scans...</p>
                                 </CardContent>
-                                <CardContent className="flex gap-2">
+                                <CardContent className="flex gap-2 flex-wrap">
                                     <Button>Reply</Button>
                                     <Button variant="outline">Assign</Button>
                                     <Button variant="secondary">Close</Button>

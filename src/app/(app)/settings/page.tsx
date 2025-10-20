@@ -56,7 +56,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-4">
-             <div className="grid md:grid-cols-2 gap-4">
+             <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
                     <Label>First Name</Label>
                     <p className="text-muted-foreground">Collins</p>
@@ -160,13 +160,13 @@ export default function SettingsPage() {
                 </Dialog>
             </div>
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
               <div>
                 <p className="font-medium">Staff User</p>
                 <p className="text-sm text-muted-foreground">staff@stockflow.com</p>
               </div>
               <Select defaultValue="staff">
-                <SelectTrigger className="w-[120px]">
+                <SelectTrigger className="w-full sm:w-[120px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

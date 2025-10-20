@@ -21,7 +21,7 @@ const announcements = [
 export default function AdminAnnouncementsPage() {
   return (
     <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <h1 className="text-3xl font-bold font-headline">Announcements & Broadcasts</h1>
             <Button><PlusCircle className="mr-2 h-4 w-4"/> New Announcement</Button>
         </div>
@@ -30,12 +30,12 @@ export default function AdminAnnouncementsPage() {
             {announcements.map((item, index) => (
                  <Card key={index}>
                     <CardHeader>
-                        <div className="flex justify-between items-start">
+                        <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
                             <div>
                                 <CardTitle>{item.title}</CardTitle>
                                 <CardDescription>Posted: {item.posted} | Audience: {item.audience}</CardDescription>
                             </div>
-                            <Badge variant={item.status === 'Active' ? 'default' : item.status === 'Scheduled' ? 'secondary' : 'outline'}>
+                            <Badge variant={item.status === 'Active' ? 'default' : item.status === 'Scheduled' ? 'secondary' : 'outline'} className="mt-2 sm:mt-0">
                                 {item.status}
                             </Badge>
                         </div>
