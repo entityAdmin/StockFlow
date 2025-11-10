@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -29,6 +30,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import AppLogo from "@/components/app-logo";
 import { Eye, EyeOff } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { supabase } from "@/lib/supabase";
 
 const passwordStrength = (password: string) => {
     let score = 0;
@@ -80,6 +82,8 @@ function PasswordStrengthIndicator({ password }: { password?: string }) {
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -98,9 +102,26 @@ export default function SignupPage() {
   
   const password = form.watch("password");
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    // Handle signup logic here
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setError(null);
+    const { error } = await supabase.auth.signUp({
+      email: values.email,
+      password: values.password,
+      options: {
+        data: {
+          full_name: `${values.firstName} ${values.lastName}`,
+          // You can add other metadata here if needed
+        }
+      }
+    });
+
+    if (error) {
+      setError(error.message);
+    } else {
+      // On successful signup, Supabase sends a confirmation email.
+      // Redirect the user to a page that tells them to check their email.
+      router.push('/confirm-email');
+    }
   }
 
   return (
@@ -114,6 +135,7 @@ export default function SignupPage() {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
             <div className="grid md:grid-cols-2 gap-6">
                  <FormField
                     control={form.control}

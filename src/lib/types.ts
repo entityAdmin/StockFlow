@@ -1,28 +1,38 @@
 export type Product = {
   id: string;
+  createdAt: string;
   name: string;
-  sku: string;
+  description: string | null;
+  sku: string | null;
   stock: number;
   price: number;
-  category: string;
-  imageUrl: string;
-  imageHint: string;
-  description: string;
+  category: string | null;
+  imageUrl: string | null;
+  userId: string;
 };
 
 export type Sale = {
   id: string;
-  date: string;
-  items: { productId: string; quantity: number; price: number }[];
+  createdAt: string;
   total: number;
-  paymentMethod: 'Card' | 'Cash' | 'Mobile';
+  paymentMethod: string | null;
+  userId: string;
+  saleItems: SaleItem[];
 };
 
-export type UserRole = 'admin' | 'staff';
+export type SaleItem = {
+    id: string;
+    saleId: string;
+    productId: string;
+    quantity: number;
+    price: number;
+};
 
-export type User = {
-  name: string;
-  email: string;
-  avatarUrl: string;
+export type UserRole = 'admin' | 'staff' | 'client';
+
+export type UserProfile = {
+  id: string;
+  fullName: string | null;
+  avatarUrl: string | null;
   role: UserRole;
 };

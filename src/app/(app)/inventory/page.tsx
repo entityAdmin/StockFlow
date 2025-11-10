@@ -1,226 +1,187 @@
+'use client';
 
-"use client";
-
+import { useEffect, useState } from 'react';
 import Link from "next/link";
-import { PlusCircle, File, ScanLine } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { motion } from 'framer-motion';
+import { PlusCircle, File, Search } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  CardFooter
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { products } from "@/lib/data";
-import Image from "next/image";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input";
+import { getProducts, createProduct, updateProduct, deleteProduct } from '@/lib/data';
+import type { Product } from '@/lib/types';
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import Image from "next/image";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import * as XLSX from 'xlsx';
 
-
 function StockBadge({ stock }: { stock: number }) {
-  if (stock === 0) {
-    return <Badge variant="destructive">Out of Stock</Badge>;
-  }
-  if (stock < 10) {
-    return <Badge variant="secondary" className="bg-yellow-400/80 text-black">Low Stock</Badge>;
-  }
-  return <Badge variant="secondary" className="bg-green-500/80 text-white">In Stock</Badge>;
+    if (stock === 0) {
+        return <Badge variant="destructive">Out of Stock</Badge>;
+    }
+    if (stock < 10) {
+        return <Badge variant="secondary" className="bg-yellow-400/80 text-black">Low Stock</Badge>;
+    }
+    return <Badge variant="secondary" className="bg-green-500/80 text-white">In Stock</Badge>;
 }
 
 export default function InventoryPage() {
+    const [user, setUser] = useState<any>(null);
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [newProduct, setNewProduct] = useState({ name: '', sku: '', price: 0, stock: 0, category: '', description: '' });
+    const supabase = createClientComponentClient();
 
-  const handleExport = () => {
-    const worksheet = XLSX.utils.json_to_sheet(products);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Products");
-    
-    // Use write to create a buffer in memory, then trigger download
-    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const data = new Blob([excelBuffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8'});
-    
-    // Create a URL and trigger download
-    const url = window.URL.createObjectURL(data);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', 'products.xlsx');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+    useEffect(() => {
+        const fetchData = async () => {
+            setLoading(true);
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                setUser(user);
+                const productsData = await getProducts(user.id);
+                setProducts(productsData);
+            }
+            setLoading(false);
+        };
 
+        fetchData();
+    }, [supabase]);
 
-  return (
-    <>
-      <div className="flex items-center mb-4 gap-2 flex-wrap">
-        <h1 className="text-2xl sm:text-3xl font-bold font-headline flex-1">Inventory</h1>
-        <div className="flex items-center gap-2">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button size="sm" variant="outline" className="gap-1">
-                <ScanLine className="h-4 w-4" />
-                <span className="sr-only sm:not-sr-only">Scan</span>
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Barcode Scanner</DialogTitle>
-                <DialogDescription>
-                  Position the barcode within the frame to scan it.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="aspect-video w-full bg-muted rounded-lg flex items-center justify-center">
-                <p className="text-muted-foreground">Camera feed will appear here</p>
-              </div>
-            </DialogContent>
-          </Dialog>
-          <Button size="sm" variant="outline" className="h-9 gap-1" onClick={handleExport}>
-            <File className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              Export
-            </span>
-          </Button>
-           <Dialog>
-            <DialogTrigger asChild>
-              <Button size="sm" className="h-9 gap-1">
-                <PlusCircle className="h-3.5 w-3.5" />
-                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                  Add Product
-                </span>
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                <DialogTitle>Add New Product</DialogTitle>
-                <DialogDescription>
-                    Fill in the details below to add a new product to your inventory.
-                </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="product-name" className="text-right">Name</Label>
-                        <Input id="product-name" placeholder="e.g. Wireless Keyboard" className="col-span-3" />
+    const handleCreateProduct = async () => {
+        if (!user) return;
+        const createdProduct = await createProduct({ ...newProduct, userId: user.id });
+        setProducts([...products, createdProduct]);
+    };
+
+    const filteredProducts = products.filter(product =>
+        product.name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const handleExport = () => {
+        const worksheet = XLSX.utils.json_to_sheet(filteredProducts);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Products");
+        const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const data = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8' });
+        const url = window.URL.createObjectURL(data);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'products.xlsx');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    if (loading) {
+        return <div>Loading...</div>;
+    }
+
+    return (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+            <div className="flex items-center mb-4 gap-2 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-bold font-headline flex-1">Inventory</h1>
+                <div className="flex items-center gap-2">
+                    <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            placeholder="Search products..."
+                            className="pl-8 sm:w-[300px]"
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
                     </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="sku" className="text-right">SKU</Label>
-                        <Input id="sku" placeholder="Unique code to track inventory (e.g. SKU-001)" className="col-span-3" />
-                    </div>
-                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="price" className="text-right">Price</Label>
-                        <Input id="price" type="number" placeholder="e.g. $99.99" className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="discount" className="text-right">Discount (%)</Label>
-                        <Input id="discount" type="number" placeholder="e.g. 10" className="col-span-3" />
-                    </div>
-                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="stock" className="text-right">Stock</Label>
-                        <Input id="stock" type="number" placeholder="e.g. 100" className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="category" className="text-right">Category</Label>
-                        <Input id="category" placeholder="e.g. Electronics" className="col-span-3" />
-                    </div>
-                    <div className="grid grid-cols-4 items-start gap-4">
-                        <Label htmlFor="description" className="text-right pt-2">Description</Label>
-                        <Textarea id="description" placeholder="A short description of the product." className="col-span-3" />
-                    </div>
-                </div>
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
-                    </DialogClose>
-                    <Button type="submit">Save Product</Button>
-                </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline">Products</CardTitle>
-          <CardDescription>
-            Manage your products and view their inventory status.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="hidden w-[100px] sm:table-cell">
-                  <span className="sr-only">Image</span>
-                </TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">Price</TableHead>
-                <TableHead className="hidden md:table-cell">
-                  Stock
-                </TableHead>
-                <TableHead>
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {products.map((product) => (
-                <TableRow key={product.id}>
-                  <TableCell className="hidden sm:table-cell">
-                    <Image
-                      alt={product.name}
-                      className="aspect-square rounded-md object-cover"
-                      height="64"
-                      src={product.imageUrl}
-                      width="64"
-                      data-ai-hint={product.imageHint}
-                    />
-                  </TableCell>
-                  <TableCell className="font-medium">
-                     <Link href={`/inventory/${product.id}`} className="hover:underline">{product.name}</Link>
-                  </TableCell>
-                  <TableCell>
-                    <StockBadge stock={product.stock} />
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">${product.price.toFixed(2)}</TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    {product.stock}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button asChild variant="ghost" size="sm">
-                       <Link href={`/inventory/${product.id}`}>View</Link>
+                    <Button size="sm" variant="outline" className="h-9 gap-1" onClick={handleExport}>
+                        <File className="h-3.5 w-3.5" />
+                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Export</span>
                     </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-        <CardFooter>
-          <div className="text-xs text-muted-foreground">
-            Showing <strong>1-{products.length}</strong> of <strong>{products.length}</strong> products
-          </div>
-        </CardFooter>
-      </Card>
-    </>
-  );
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <Button size="sm" className="h-9 gap-1">
+                                <PlusCircle className="h-3.5 w-3.5" />
+                                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Add Product</span>
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                            <DialogHeader>
+                                <DialogTitle>Add New Product</DialogTitle>
+                                <DialogDescription>Fill in the details below to add a new product.</DialogDescription>
+                            </DialogHeader>
+                            <div className="grid gap-4 py-4">
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="product-name" className="text-right">Name</Label>
+                                    <Input id="product-name" placeholder="e.g. Wireless Keyboard" className="col-span-3" onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} />
+                                </div>
+                                 <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="sku" className="text-right">SKU</Label>
+                                    <Input id="sku" placeholder="e.g. SKU-001" className="col-span-3" onChange={(e) => setNewProduct({ ...newProduct, sku: e.target.value })} />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="price" className="text-right">Price</Label>
+                                    <Input id="price" type="number" placeholder="e.g. 99.99" className="col-span-3" onChange={(e) => setNewProduct({ ...newProduct, price: parseFloat(e.target.value) })} />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="stock" className="text-right">Stock</Label>
+                                    <Input id="stock" type="number" placeholder="e.g. 100" className="col-span-3" onChange={(e) => setNewProduct({ ...newProduct, stock: parseInt(e.target.value) })} />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button variant="outline">Cancel</Button>
+                                </DialogClose>
+                                <Button type="submit" onClick={handleCreateProduct}>Save Product</Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline">Products</CardTitle>
+                    <CardDescription>Manage your products and view their inventory status.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="hidden w-[100px] sm:table-cell">
+                                    <span className="sr-only">Image</span>
+                                </TableHead>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead className="hidden md:table-cell">Price</TableHead>
+                                <TableHead className="hidden md:table-cell">Stock</TableHead>
+                                <TableHead><span className="sr-only">Actions</span></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {filteredProducts.map((product) => (
+                                <TableRow key={product.id}>
+                                    <TableCell className="hidden sm:table-cell">
+                                        <Image alt={product.name} className="aspect-square rounded-md object-cover" height="64" src={product.imageUrl || 'https://picsum.photos/seed/placeholder/64/64'} width="64" />
+                                    </TableCell>
+                                    <TableCell className="font-medium">
+                                        <Link href={`/inventory/${product.id}`} className="hover:underline">{product.name}</Link>
+                                    </TableCell>
+                                    <TableCell><StockBadge stock={product.stock} /></TableCell>
+                                    <TableCell className="hidden md:table-cell">KES {product.price.toLocaleString()}</TableCell>
+                                    <TableCell className="hidden md:table-cell">{product.stock}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Button asChild variant="ghost" size="sm"><Link href={`/inventory/${product.id}`}>View</Link></Button>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+                <CardFooter>
+                    <div className="text-xs text-muted-foreground">Showing <strong>1-{filteredProducts.length}</strong> of <strong>{products.length}</strong> products</div>
+                </CardFooter>
+            </Card>
+        </motion.div>
+    );
 }

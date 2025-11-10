@@ -1,3 +1,4 @@
+"use client";
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -7,10 +8,15 @@ import AppLogo from '@/components/app-logo';
 import { ThemeToggle } from '@/components/theme-toggle';
 import Image from 'next/image';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { motion } from 'framer-motion';
 
 function LandingHeader() {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-4 bg-background/50 backdrop-blur-md">
+    <motion.header 
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-4 bg-background/50 backdrop-blur-md">
       <AppLogo />
       <div className="flex items-center gap-4">
         <ThemeToggle />
@@ -33,12 +39,17 @@ function LandingHeader() {
             </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </header>
+    </motion.header>
   );
 }
 
 
 export default function LandingPage() {
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 50 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <LandingHeader />
@@ -48,7 +59,11 @@ export default function LandingPage() {
           <div className="container mx-auto px-4">
             <div
               className="absolute inset-0 top-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_60%,transparent_100%)]"></div>
-            <div className="relative">
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+              className="relative">
               <h1 className="text-4xl md:text-6xl font-extrabold font-headline tracking-tight mb-4 text-primary">Take Control of Your Stock — From Shelves to Sales.</h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
                 StockFlow is your intelligent inventory assistant. Designed for busy business owners who want precision, speed, and peace of mind — all in one place.
@@ -64,12 +79,18 @@ export default function LandingPage() {
               <div className="mt-4 text-sm text-muted-foreground">
                 Powered by <a href="#" className="font-semibold text-accent hover:underline">Entity AI</a>
               </div>
-            </div>
+            </motion.div>
           </div>
         </section>
 
         {/* Visual Demo Section */}
-        <section id="demo" className="py-16 md:py-24 bg-background">
+        <motion.section 
+          id="demo" 
+          className="py-16 md:py-24 bg-background"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}>
           <div className="container mx-auto px-4">
             <h2 className="text-3xl md:text-4xl font-bold font-headline text-center mb-12">See It in Action</h2>
             <div className="grid md:grid-cols-3 gap-8 text-center">
@@ -90,10 +111,15 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Emotional Selling Section */}
-        <section className="py-16 md:py-24 bg-secondary/50">
+        <motion.section 
+          className="py-16 md:py-24 bg-secondary/50"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}>
           <div className="container mx-auto px-4">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div>
@@ -137,10 +163,15 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Live Preview Section */}
-        <section className="py-16 md:py-24 bg-background">
+        <motion.section 
+          className="py-16 md:py-24 bg-background"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}>
             <div className="container mx-auto px-4 text-center">
                 <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">Your Dashboard, Reimagined</h2>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
@@ -189,10 +220,16 @@ export default function LandingPage() {
                     </div>
                 </div>
             </div>
-        </section>
+        </motion.section>
 
         {/* Pricing Section */}
-        <section id="pricing" className="py-16 md:py-24 bg-secondary/50">
+        <motion.section 
+          id="pricing" 
+          className="py-16 md:py-24 bg-secondary/50"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}>
           <div className="container mx-auto px-4">
             <h2 className="text-3xl md:text-4xl font-bold font-headline text-center mb-4">Simple, Transparent, All-Inclusive</h2>
              <p className="text-lg text-muted-foreground text-center max-w-2xl mx-auto mb-12">One price, no confusion — presented with elegance.</p>
@@ -219,10 +256,15 @@ export default function LandingPage() {
               </Card>
             </div>
           </div>
-        </section>
+        </motion.section>
         
         {/* Call to Action Section */}
-        <section className="py-16 md:py-24 bg-background">
+        <motion.section 
+          className="py-16 md:py-24 bg-background"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}>
             <div className="container mx-auto px-4 text-center">
                 <Image src="https://picsum.photos/seed/manager/800/400" alt="Manager using StockFlow on phone" width={800} height={400} className="rounded-lg shadow-lg mb-8 mx-auto" data-ai-hint="manager phone" />
                 <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">Ready to Simplify Your Business?</h2>
@@ -239,7 +281,7 @@ export default function LandingPage() {
                     </Button>
                 </div>
             </div>
-        </section>
+        </motion.section>
 
       </main>
 
@@ -258,8 +300,8 @@ export default function LandingPage() {
             </div>
             <div className="space-y-2">
                 <h4 className="font-semibold">Contact Us</h4>
-                <a href="mailto:info@theeentity.co.ke" className="flex items-center justify-center md:justify-start gap-2 text-sm text-muted-foreground hover:text-primary">
-                    <Mail className="h-4 w-4" /> info@theeentity.co.ke
+                <a href="mailto:info@theeentityke.com" className="flex items-center justify-center md:justify-start gap-2 text-sm text-muted-foreground hover:text-primary">
+                    <Mail className="h-4 w-4" /> info@theeentityke.com
                 </a>
                  <a href="tel:+254708889016" className="flex items-center justify-center md:justify-start gap-2 text-sm text-muted-foreground hover:text-primary">
                     <Phone className="h-4 w-4" /> +254 708 889 016
@@ -279,5 +321,3 @@ export default function LandingPage() {
     </div>
   );
 }
-
-    
