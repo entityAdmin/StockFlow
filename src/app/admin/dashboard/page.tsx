@@ -35,16 +35,17 @@ export default function AdminDashboardPage() {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 setUser(user);
-                const [profileData, productsData, salesData, monthlySalesData] = await Promise.all([
+                const [profileData, productsData, salesData] = await Promise.all([
                     getUserProfile(user.id),
-                    getProducts(user.id),
-                    getSales(user.id),
-                    getMonthlySalesChartData(user.id)
+                    (await import('@/lib/data')).getAllProducts(),
+                    (await import('@/lib/data')).getAllSales()
                 ]);
                 setProfile(profileData);
                 setProducts(productsData);
                 setSales(salesData);
-                setChartData(monthlySalesData);
+                // build chart data from all sales
+                const monthly = await (await import('@/lib/data')).getMonthlySalesChartData(profileData?.shopId || '');
+                setChartData(monthly);
             }
             setLoading(false);
         };

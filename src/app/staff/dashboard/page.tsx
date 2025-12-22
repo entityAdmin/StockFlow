@@ -33,14 +33,19 @@ export default function StaffDashboardPage() {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 setUser(user);
-                const [profileData, productsData, salesData] = await Promise.all([
-                    getUserProfile(user.id),
-                    getProducts(user.id), // Assuming staff see all products for now
-                    getSales(user.id)
-                ]);
+                const profileData = await getUserProfile(user.id);
                 setProfile(profileData);
-                setProducts(productsData);
-                setSales(salesData);
+                if (profileData?.shopId) {
+                    const [productsData, salesData] = await Promise.all([
+                        getProducts(profileData.shopId),
+                        getSales(profileData.shopId)
+                    ]);
+                    setProducts(productsData);
+                    setSales(salesData);
+                } else {
+                    setProducts([]);
+                    setSales([]);
+                }
             }
             setLoading(false);
         };

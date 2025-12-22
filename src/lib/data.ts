@@ -19,6 +19,19 @@ export async function getProducts(shopId: string): Promise<Product[]> {
     return data || [];
 }
 
+export async function getAllProducts(): Promise<Product[]> {
+    const { data, error } = await supabase
+        .from('products')
+        .select('*');
+
+    if (error) {
+        console.error('Error fetching all products:', error);
+        throw new Error('Could not fetch products.');
+    }
+
+    return data || [];
+}
+
 export async function getProductById(productId: string): Promise<Product | null> {
     const { data, error } = await supabase
         .from('products')
@@ -93,6 +106,22 @@ export async function getSales(shopId: string): Promise<Sale[]> {
 
     if (error) {
         console.error('Error fetching sales:', error);
+        throw new Error('Could not fetch sales.');
+    }
+
+    return data || [];
+}
+
+export async function getAllSales(): Promise<Sale[]> {
+    const { data, error } = await supabase
+        .from('sales')
+        .select(`
+            *,
+            saleItems:sale_items(*)
+        `);
+
+    if (error) {
+        console.error('Error fetching all sales:', error);
         throw new Error('Could not fetch sales.');
     }
 

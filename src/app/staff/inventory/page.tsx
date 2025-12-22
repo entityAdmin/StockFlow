@@ -61,8 +61,13 @@ export default function StaffInventoryPage() {
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        const productsData = await getProducts(user.id);
-        setProducts(productsData);
+        const profile = await (await import('@/lib/data')).getUserProfile(user.id);
+        if (profile?.shopId) {
+          const productsData = await getProducts(profile.shopId);
+          setProducts(productsData);
+        } else {
+          setProducts([]);
+        }
       }
       setLoading(false);
     };
