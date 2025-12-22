@@ -7,14 +7,7 @@ export async function POST(request: Request) {
     const cookieStore = cookies();
     const supabase = await createClient(cookieStore);
 
-    // Check if admin already exists
-    const { data: existingAdmin } = await supabase.auth.admin.getUserByEmail('collinslagat1901@gmail.com');
-
-    if (existingAdmin.user) {
-      return NextResponse.json({ exists: true });
-    }
-
-    // Create the admin user
+    // Try to create the admin user (this will fail if it already exists)
     const { data: newUser, error: createError } = await supabase.auth.admin.createUser({
       email: 'collinslagat1901@gmail.com',
       password: '123456789Q',
@@ -25,6 +18,10 @@ export async function POST(request: Request) {
     });
 
     if (createError) {
+      // If user already exists, that's fine
+      if (createError.message.includes('already registered')) {
+        return NextResponse.json({ exists: true });
+      }
       return NextResponse.json({ error: createError.message }, { status: 400 });
     }
 

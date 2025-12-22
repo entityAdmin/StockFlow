@@ -102,24 +102,27 @@ function AiReorderSuggestion({ product }: { product: Product }) {
 }
 
 
-export default function ProductDetailPage({ params }: { params: { slug: string } }) {
+export default function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [slug, setSlug] = useState<string>("");
   const supabase = createClient();
 
   useEffect(() => {
     const fetchProduct = async () => {
+      const resolvedParams = await params;
+      setSlug(resolvedParams.slug);
       setLoading(true);
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
-        const productData = await getProductById(params.slug);
+        const productData = await getProductById(resolvedParams.slug);
         setProduct(productData);
       }
       setLoading(false);
     };
 
     fetchProduct();
-  }, [params.slug, supabase]);
+  }, [params, supabase]);
 
   if (loading) {
     return <div>Loading...</div>;

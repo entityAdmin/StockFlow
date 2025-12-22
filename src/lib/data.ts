@@ -169,16 +169,38 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
 // =================================
 
 export async function getMonthlySalesChartData(userId: string): Promise<{ date: string, sales: number }[]> {
-    const { data, error } = await supabase.rpc('get_monthly_sales_for_user', { p_user_id: userId });
+    // Alternative implementation without RPC function
+    const { data, error } = await supabase
+        .from('sales')
+        .select('created_at, total')
+        .eq('user_id', userId)
+        .gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1).toISOString());
 
     if (error) {
         console.error('Error fetching chart data:', error);
-        throw new Error('Could not fetch chart data.');
+        // Return empty array instead of throwing error
+        return [];
     }
 
-    // Format data for the chart
-    return data.map((item: any) => ({
-        date: new Date(item.month_start).toLocaleString('default', { month: 'short' }),
-        sales: item.total_sales,
-    }));
+    // Group by month and sum sales
+    const monthlyData: { [key: string]: number } = {};
+    data?.forEach(sale => {
+        const date = new Date(sale.created_at);
+        const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        monthlyData[monthKey] = (monthlyData[monthKey] || 0) + sale.total;
+    });
+
+    // Convert to chart format
+    const result = [];
+    for (let i = 11; i >= 0; i--) {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i);
+        const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        result.push({
+            date: date.toLocaleString('default', { month: 'short' }),
+            sales: monthlyData[monthKey] || 0
+        });
+    }
+
+    return result;
 }

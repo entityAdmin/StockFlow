@@ -43,17 +43,6 @@ export async function middleware(request: NextRequest) {
   const isAdmin = user?.email === 'collinslagat1901@gmail.com'
   const userRole = isAdmin ? 'admin' : (profile?.role || 'client')
 
-  // Debug logging
-  console.log('Middleware Debug:', {
-    userId: user?.id,
-    userEmail: user?.email,
-    isAdmin,
-    profileFound: !!profile,
-    profileRole: profile?.role,
-    userRole,
-    pathname
-  })
-
   // Define routes
   const protectedAdminRoutes = ['/admin', '/admin/dashboard', '/admin/clients', '/admin/settings', '/admin/reports', '/admin/integrations', '/admin/announcements', '/admin/logs', '/admin/support'];
   const protectedStaffRoutes = ['/staff', '/staff/dashboard', '/staff/inventory', '/staff/sales', '/staff/profile'];

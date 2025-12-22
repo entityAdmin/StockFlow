@@ -3,8 +3,6 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/theme-provider';
-import { UserNav } from '@/components/user-nav';
-import AppLogo from '@/components/app-logo';
 
 export const metadata: Metadata = {
   title: 'StockFlow',
@@ -30,13 +28,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="flex flex-col min-h-screen">
-            <header className="flex items-center justify-between p-4 border-b">
-                <AppLogo />
-                <UserNav />
-            </header>
-            <main className="flex-grow">{children}</main>
-          </div>
+          {children}
           <Toaster />
         </ThemeProvider>
       </body>
