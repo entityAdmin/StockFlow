@@ -116,7 +116,9 @@ export default function SignupPage() {
         options: {
           data: {
             full_name: `${values.firstName} ${values.lastName}`,
-            // You can add other metadata here if needed
+            business_name: values.businessName,
+            location: values.location,
+            phone: values.phone,
           }
         }
       });

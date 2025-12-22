@@ -29,11 +29,15 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
     }
 
-    // Get user's products
+    if (!profile.shop_id) {
+      return NextResponse.json({ error: 'Shop not found' }, { status: 404 });
+    }
+
+    // Get shop's products
     const { data: products, error: productsError } = await supabase
       .from('products')
       .select('*')
-      .eq('user_id', user.id);
+      .eq('shop_id', profile.shop_id);
 
     if (productsError) {
       return NextResponse.json({ error: productsError.message }, { status: 500 });
@@ -49,7 +53,7 @@ export async function GET(request: Request) {
         *,
         sale_items:sale_items(*, products(*))
       `)
-      .eq('user_id', user.id)
+      .eq('shop_id', profile.shop_id)
       .gte('created_at', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()) // Last 30 days
       .limit(50);
 

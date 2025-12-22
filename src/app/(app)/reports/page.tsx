@@ -25,8 +25,8 @@ import {
   CartesianGrid,
 } from "@/components/ui/chart";
 import { ChartConfig } from "@/components/ui/chart";
-import { getProducts, getSales, getMonthlySalesChartData } from "@/lib/data";
-import type { Product, Sale } from "@/lib/types";
+import { getProducts, getSales, getMonthlySalesChartData, getUserProfile } from "@/lib/data";
+import type { Product, Sale, UserProfile } from "@/lib/types";
 import { createClient } from '@/utils/supabase/client';
 import {
   Select,
@@ -82,6 +82,7 @@ const staffPerformanceConfig = {
 
 export default function ReportsPage() {
   const [user, setUser] = useState<any>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [salesDataForChart, setSalesDataForChart] = useState<{ date: string, sales: number }[]>([]);
@@ -94,14 +95,19 @@ export default function ReportsPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         setUser(user);
-        const [productsData, salesData, chartData] = await Promise.all([
-          getProducts(user.id),
-          getSales(user.id),
-          getMonthlySalesChartData(user.id)
-        ]);
-        setProducts(productsData);
-        setSales(salesData);
-        setSalesDataForChart(chartData);
+        const profileData = await getUserProfile(user.id);
+        setProfile(profileData);
+
+        if (profileData?.shopId) {
+          const [productsData, salesData, chartData] = await Promise.all([
+            getProducts(profileData.shopId),
+            getSales(profileData.shopId),
+            getMonthlySalesChartData(profileData.shopId)
+          ]);
+          setProducts(productsData);
+          setSales(salesData);
+          setSalesDataForChart(chartData);
+        }
       }
       setLoading(false);
     };

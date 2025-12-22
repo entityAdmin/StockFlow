@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getProducts, createProduct, updateProduct, deleteProduct } from '@/lib/data';
-import type { Product } from '@/lib/types';
+import { getProducts, createProduct, updateProduct, deleteProduct, getUserProfile } from '@/lib/data';
+import type { Product, UserProfile } from '@/lib/types';
 import { createClient } from '@/utils/supabase/client';
 import Image from "next/image";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
@@ -30,10 +30,13 @@ function StockBadge({ stock }: { stock: number }) {
 
 export default function InventoryPage() {
     const [user, setUser] = useState<any>(null);
+    const [profile, setProfile] = useState<UserProfile | null>(null);
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [newProduct, setNewProduct] = useState({ name: '', sku: '', price: 0, stock: 0, category: '', description: '' });
+    const [selectedImage, setSelectedImage] = useState<File | null>(null);
+    const [uploadingImage, setUploadingImage] = useState(false);
     const supabase = createClient();
 
     useEffect(() => {
@@ -42,8 +45,13 @@ export default function InventoryPage() {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 setUser(user);
-                const productsData = await getProducts(user.id);
-                setProducts(productsData);
+                const profileData = await getUserProfile(user.id);
+                setProfile(profileData);
+
+                if (profileData?.shopId) {
+                    const productsData = await getProducts(profileData.shopId);
+                    setProducts(productsData);
+                }
             }
             setLoading(false);
         };
@@ -52,9 +60,43 @@ export default function InventoryPage() {
     }, [supabase]);
 
     const handleCreateProduct = async () => {
-        if (!user) return;
-        const createdProduct = await createProduct({ ...newProduct, userId: user.id, imageUrl: null });
+        if (!profile?.shopId) return;
+
+        let imageUrl = null;
+        if (selectedImage) {
+            setUploadingImage(true);
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedImage);
+                formData.append('productName', newProduct.name);
+
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    imageUrl = data.imageUrl;
+                } else {
+                    console.error('Upload failed:', data.error);
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+            } finally {
+                setUploadingImage(false);
+            }
+        }
+
+        const createdProduct = await createProduct({
+            ...newProduct,
+            shopId: profile.shopId,
+            userId: user.id,
+            imageUrl
+        });
         setProducts([...products, createdProduct]);
+        setNewProduct({ name: '', sku: '', price: 0, stock: 0, category: '', description: '' });
+        setSelectedImage(null);
     };
 
     const filteredProducts = products.filter(product =>
@@ -128,12 +170,39 @@ export default function InventoryPage() {
                                     <Label htmlFor="stock" className="text-right">Stock</Label>
                                     <Input id="stock" type="number" placeholder="e.g. 100" className="col-span-3" onChange={(e) => setNewProduct({ ...newProduct, stock: parseInt(e.target.value) })} />
                                 </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="category" className="text-right">Category</Label>
+                                    <Input id="category" placeholder="e.g. Electronics" className="col-span-3" onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })} />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="description" className="text-right">Description</Label>
+                                    <Textarea id="description" placeholder="Product description..." className="col-span-3" onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })} />
+                                </div>
+                                <div className="grid grid-cols-4 items-center gap-4">
+                                    <Label htmlFor="image" className="text-right">Image</Label>
+                                    <div className="col-span-3">
+                                        <Input
+                                            id="image"
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={(e) => setSelectedImage(e.target.files?.[0] || null)}
+                                            className="cursor-pointer"
+                                        />
+                                        {selectedImage && (
+                                            <p className="text-sm text-muted-foreground mt-1">
+                                                Selected: {selectedImage.name}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
                             </div>
                             <DialogFooter>
                                 <DialogClose asChild>
                                     <Button variant="outline">Cancel</Button>
                                 </DialogClose>
-                                <Button type="submit" onClick={handleCreateProduct}>Save Product</Button>
+                                <Button type="submit" onClick={handleCreateProduct} disabled={uploadingImage}>
+                                    {uploadingImage ? 'Uploading...' : 'Save Product'}
+                                </Button>
                             </DialogFooter>
                         </DialogContent>
                     </Dialog>

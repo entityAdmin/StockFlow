@@ -33,26 +33,29 @@ export default function DashboardPage() {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 setUser(user);
-                const [profileData, productsData, salesData, monthlySalesData] = await Promise.all([
-                    getUserProfile(user.id),
-                    getProducts(user.id),
-                    getSales(user.id),
-                    getMonthlySalesChartData(user.id)
-                ]);
+                const profileData = await getUserProfile(user.id);
                 setProfile(profileData);
-                setProducts(productsData);
-                setSales(salesData);
-                setChartData(monthlySalesData);
 
-                // Fetch AI insights
-                try {
-                    const response = await fetch('/api/inventory/monitor');
-                    if (response.ok) {
-                        const aiData = await response.json();
-                        setAiInsights(aiData.data);
+                if (profileData?.shopId) {
+                    const [productsData, salesData, monthlySalesData] = await Promise.all([
+                        getProducts(profileData.shopId),
+                        getSales(profileData.shopId),
+                        getMonthlySalesChartData(profileData.shopId)
+                    ]);
+                    setProducts(productsData);
+                    setSales(salesData);
+                    setChartData(monthlySalesData);
+
+                    // Fetch AI insights
+                    try {
+                        const response = await fetch('/api/inventory/monitor');
+                        if (response.ok) {
+                            const aiData = await response.json();
+                            setAiInsights(aiData.data);
+                        }
+                    } catch (error) {
+                        console.error('Failed to fetch AI insights:', error);
                     }
-                } catch (error) {
-                    console.error('Failed to fetch AI insights:', error);
                 }
             }
             setLoading(false);

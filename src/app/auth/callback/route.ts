@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { createShop } from '@/lib/shop';
 
 import type { NextRequest } from 'next/server';
 
@@ -24,13 +25,28 @@ export async function GET(request: NextRequest) {
 
       if (!existingProfile) {
         // Create profile with client role for new users
-        await supabase
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .insert({
             id: user.id,
             full_name: user.user_metadata?.full_name || null,
             role: 'client'
-          });
+          })
+          .select()
+          .single();
+
+        if (profileError) {
+          console.error('Error creating profile:', profileError);
+        } else {
+          // Create shop for client users
+          try {
+            const businessName = user.user_metadata?.business_name || `${user.user_metadata?.full_name || 'User'}'s Shop`;
+            await createShop(user.id, businessName);
+          } catch (shopError) {
+            console.error('Error creating shop:', shopError);
+            // Don't fail the entire process if shop creation fails
+          }
+        }
       }
     }
   }

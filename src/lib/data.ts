@@ -5,11 +5,11 @@ import type { Product, Sale, SaleItem, UserProfile } from './types';
 // Product Functions
 // =================================
 
-export async function getProducts(userId: string): Promise<Product[]> {
+export async function getProducts(shopId: string): Promise<Product[]> {
     const { data, error } = await supabase
         .from('products')
         .select('*')
-        .eq('user_id', userId);
+        .eq('shop_id', shopId);
 
     if (error) {
         console.error('Error fetching products:', error);
@@ -82,14 +82,14 @@ export async function deleteProduct(productId: string): Promise<void> {
 // Sale Functions
 // =================================
 
-export async function getSales(userId: string): Promise<Sale[]> {
+export async function getSales(shopId: string): Promise<Sale[]> {
     const { data, error } = await supabase
         .from('sales')
         .select(`
             *,
             saleItems:sale_items(*)
         `)
-        .eq('user_id', userId);
+        .eq('shop_id', shopId);
 
     if (error) {
         console.error('Error fetching sales:', error);
@@ -106,6 +106,7 @@ export async function createSale(saleData: Omit<Sale, 'id' | 'createdAt' | 'sale
         .insert([{
             total: saleData.total,
             payment_method: saleData.paymentMethod,
+            shop_id: saleData.shopId,
             user_id: saleData.userId
         }])
         .select()
@@ -160,7 +161,14 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
         return null;
     }
 
-    return data;
+    return {
+        id: data.id,
+        fullName: data.full_name,
+        avatarUrl: data.avatar_url,
+        role: data.role,
+        shopId: data.shop_id,
+        shopName: data.shop_name
+    };
 }
 
 
@@ -168,12 +176,12 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
 // Chart Data Functions
 // =================================
 
-export async function getMonthlySalesChartData(userId: string): Promise<{ date: string, sales: number }[]> {
+export async function getMonthlySalesChartData(shopId: string): Promise<{ date: string, sales: number }[]> {
     // Alternative implementation without RPC function
     const { data, error } = await supabase
         .from('sales')
         .select('created_at, total')
-        .eq('user_id', userId)
+        .eq('shop_id', shopId)
         .gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1).toISOString());
 
     if (error) {

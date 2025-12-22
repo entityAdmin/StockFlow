@@ -8,7 +8,8 @@ export type Product = {
   price: number;
   category: string | null;
   imageUrl: string | null;
-  userId: string;
+  shopId: string; // Products belong to shops, not individual users
+  userId: string; // Keep userId for ownership tracking
 };
 
 export type Sale = {
@@ -16,7 +17,8 @@ export type Sale = {
   createdAt: string;
   total: number;
   paymentMethod: string | null;
-  userId: string;
+  shopId: string; // Sales belong to shops
+  userId: string; // Keep userId for who created the sale
   saleItems: SaleItem[];
 };
 
@@ -35,4 +37,6 @@ export type UserProfile = {
   fullName: string | null;
   avatarUrl: string | null;
   role: UserRole;
+  shopId: string | null; // Unique identifier for each client's shop
+  shopName: string | null; // Name of the shop/business
 };

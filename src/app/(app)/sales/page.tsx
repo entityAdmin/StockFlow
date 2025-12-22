@@ -10,8 +10,8 @@ import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Search, PlusCircle, MinusCircle, X, CreditCard } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { getProducts, createSale } from '@/lib/data';
-import type { Product } from '@/lib/types';
+import { getProducts, createSale, getUserProfile } from '@/lib/data';
+import type { Product, UserProfile } from '@/lib/types';
 import { createClient } from '@/utils/supabase/client';
 
 type CartItem = Product & {
@@ -20,6 +20,7 @@ type CartItem = Product & {
 
 export default function SalesPage() {
     const [user, setUser] = useState<any>(null);
+    const [profile, setProfile] = useState<UserProfile | null>(null);
     const [products, setProducts] = useState<Product[]>([]);
     const [cartItems, setCartItems] = useState<CartItem[]>([]);
     const [loading, setLoading] = useState(true);
@@ -32,8 +33,13 @@ export default function SalesPage() {
             const { data: { user } } = await supabase.auth.getUser();
             if (user) {
                 setUser(user);
-                const productsData = await getProducts(user.id);
-                setProducts(productsData);
+                const profileData = await getUserProfile(user.id);
+                setProfile(profileData);
+
+                if (profileData?.shopId) {
+                    const productsData = await getProducts(profileData.shopId);
+                    setProducts(productsData);
+                }
             }
             setLoading(false);
         };
@@ -72,11 +78,12 @@ export default function SalesPage() {
     };
     
     const handleCreateSale = async () => {
-        if (!user || cartItems.length === 0) return;
-        
+        if (!user || !profile?.shopId || cartItems.length === 0) return;
+
         const saleData = {
             total,
             paymentMethod: 'Card',
+            shopId: profile.shopId,
             userId: user.id,
             saleItems: cartItems.map(item => ({
                 productId: item.id,
@@ -84,7 +91,7 @@ export default function SalesPage() {
                 price: item.price,
             })),
         };
-        
+
         try {
             await createSale(saleData);
             // Clear cart after sale
