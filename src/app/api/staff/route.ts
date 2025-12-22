@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import nodemailer from 'nodemailer';
 
 export async function POST(request: Request) {
   try {
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
     // Check if user is client or admin
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role')
+      .select('role, full_name')
       .eq('id', user.id)
       .single();
 
@@ -25,44 +26,76 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    const { email, password, fullName } = await request.json();
+    const { email, fullName } = await request.json();
 
-    if (!email || !password || !fullName) {
+    if (!email || !fullName) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // Create the staff user
-    const { data: newUser, error: createError } = await supabase.auth.admin.createUser({
-      email,
-      password,
-      user_metadata: {
-        full_name: fullName
-      },
-      email_confirm: true // Auto-confirm email for staff accounts
-    });
+    // Generate invitation token
+    const invitationToken = crypto.randomUUID();
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days
 
-    if (createError) {
-      return NextResponse.json({ error: createError.message }, { status: 400 });
-    }
-
-    // Create profile for the staff user
-    const { error: profileError } = await supabase
-      .from('profiles')
+    // Create invitation record
+    const { error: inviteError } = await supabase
+      .from('staff_invitations')
       .insert({
-        id: newUser.user!.id,
+        email,
         full_name: fullName,
-        role: 'staff'
+        invited_by: user.id,
+        invitation_token: invitationToken,
+        expires_at: expiresAt.toISOString(),
+        status: 'pending'
       });
 
-    if (profileError) {
-      // If profile creation fails, we should probably delete the user, but for now just log
-      console.error('Failed to create profile for staff user:', profileError);
+    if (inviteError) {
+      return NextResponse.json({ error: inviteError.message }, { status: 400 });
     }
 
-    return NextResponse.json({ success: true, user: newUser.user });
+    // Send invitation email
+    const invitationUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/staff/accept-invitation?token=${invitationToken}`;
+
+    // Create email transporter
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: parseInt(process.env.SMTP_PORT || '587'),
+      secure: false,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+
+    const mailOptions = {
+      from: process.env.SMTP_FROM || 'noreply@stockflow.com',
+      to: email,
+      subject: `Staff Invitation - ${profile.role === 'client' ? 'Client' : 'Admin'} ${profile.full_name || 'User'}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2>You've been invited to join StockFlow</h2>
+          <p>Hello ${fullName},</p>
+          <p>You've been invited to join StockFlow as a staff member by ${profile.full_name || 'User'}.</p>
+          <p>Click the link below to accept the invitation and set up your account:</p>
+          <a href="${invitationUrl}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin: 20px 0;">Accept Invitation</a>
+          <p>This invitation will expire in 7 days.</p>
+          <p>If you didn't expect this invitation, you can safely ignore this email.</p>
+          <hr>
+          <p style="color: #666; font-size: 12px;">StockFlow - Inventory Management System</p>
+        </div>
+      `,
+    };
+
+    try {
+      await transporter.sendMail(mailOptions);
+    } catch (emailError) {
+      console.error('Failed to send invitation email:', emailError);
+      // Don't fail the request if email fails, but log it
+    }
+
+    return NextResponse.json({ success: true, message: 'Invitation sent successfully' });
 
   } catch (error) {
-    console.error('Staff creation error:', error);
+    console.error('Staff invitation error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

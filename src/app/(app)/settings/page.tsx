@@ -39,7 +39,6 @@ export default function SettingsPage() {
     const { toast } = useToast();
     const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
     const [inviteEmail, setInviteEmail] = useState("");
-    const [invitePassword, setInvitePassword] = useState("");
     const [inviteFullName, setInviteFullName] = useState("");
     const [isCreating, setIsCreating] = useState(false);
 
@@ -52,7 +51,7 @@ export default function SettingsPage() {
     }
 
     const handleCreateStaff = async () => {
-        if (!inviteEmail || !invitePassword || !inviteFullName) {
+        if (!inviteEmail || !inviteFullName) {
             toast({
                 title: "Error",
                 description: "Please fill in all fields.",
@@ -70,7 +69,6 @@ export default function SettingsPage() {
                 },
                 body: JSON.stringify({
                     email: inviteEmail,
-                    password: invitePassword,
                     fullName: inviteFullName,
                 }),
             });
@@ -80,16 +78,15 @@ export default function SettingsPage() {
             if (response.ok) {
                 toast({
                     title: "Success",
-                    description: "Staff account created successfully.",
+                    description: "Staff invitation sent successfully.",
                 });
                 setInviteEmail("");
-                setInvitePassword("");
                 setInviteFullName("");
                 setIsInviteDialogOpen(false);
             } else {
                 toast({
                     title: "Error",
-                    description: data.error || "Failed to create staff account.",
+                    description: data.error || "Failed to send invitation.",
                     variant: "destructive",
                 });
             }
@@ -183,21 +180,21 @@ export default function SettingsPage() {
             <div className="flex justify-end mb-4">
                 <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
                     <DialogTrigger asChild>
-                        <Button><UserPlus className="mr-2 h-4 w-4"/>Create Staff Account</Button>
+                        <Button><UserPlus className="mr-2 h-4 w-4"/>Invite Staff Member</Button>
                     </DialogTrigger>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Create Staff Account</DialogTitle>
+                            <DialogTitle>Invite Staff Member</DialogTitle>
                             <DialogDescription>
-                                Create a new staff account for your team member.
+                                Send an invitation email to add a new staff member to your team.
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
                             <div className="grid grid-cols-4 items-center gap-4">
                                 <Label htmlFor="fullName" className="text-right">Full Name</Label>
-                                <Input 
-                                    id="fullName" 
-                                    placeholder="John Doe" 
+                                <Input
+                                    id="fullName"
+                                    placeholder="John Doe"
                                     className="col-span-3"
                                     value={inviteFullName}
                                     onChange={(e) => setInviteFullName(e.target.value)}
@@ -205,34 +202,23 @@ export default function SettingsPage() {
                             </div>
                             <div className="grid grid-cols-4 items-center gap-4">
                                 <Label htmlFor="email" className="text-right">Email</Label>
-                                <Input 
-                                    id="email" 
-                                    type="email" 
-                                    placeholder="staff@example.com" 
+                                <Input
+                                    id="email"
+                                    type="email"
+                                    placeholder="staff@example.com"
                                     className="col-span-3"
                                     value={inviteEmail}
                                     onChange={(e) => setInviteEmail(e.target.value)}
                                 />
                             </div>
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="password" className="text-right">Password</Label>
-                                <Input 
-                                    id="password" 
-                                    type="password" 
-                                    placeholder="Enter password" 
-                                    className="col-span-3"
-                                    value={invitePassword}
-                                    onChange={(e) => setInvitePassword(e.target.value)}
-                                />
-                            </div>
                         </div>
                         <DialogFooter>
-                            <Button 
-                                type="submit" 
+                            <Button
+                                type="submit"
                                 onClick={handleCreateStaff}
                                 disabled={isCreating}
                             >
-                                {isCreating ? "Creating..." : "Create Account"}
+                                {isCreating ? "Sending Invitation..." : "Send Invitation"}
                             </Button>
                         </DialogFooter>
                     </DialogContent>

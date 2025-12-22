@@ -23,6 +23,7 @@ export default function DashboardPage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [sales, setSales] = useState<Sale[]>([]);
     const [chartData, setChartData] = useState<{ date: string, sales: number }[]>([]);
+    const [aiInsights, setAiInsights] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const supabase = createClient();
 
@@ -42,6 +43,17 @@ export default function DashboardPage() {
                 setProducts(productsData);
                 setSales(salesData);
                 setChartData(monthlySalesData);
+
+                // Fetch AI insights
+                try {
+                    const response = await fetch('/api/inventory/monitor');
+                    if (response.ok) {
+                        const aiData = await response.json();
+                        setAiInsights(aiData.data);
+                    }
+                } catch (error) {
+                    console.error('Failed to fetch AI insights:', error);
+                }
             }
             setLoading(false);
         };
@@ -134,6 +146,55 @@ export default function DashboardPage() {
                                     <Line type="monotone" dataKey="sales" stroke="var(--color-primary)" strokeWidth={2} />
                                 </LineChart>
                             </ResponsiveContainer>
+                        </CardContent>
+                    </Card>
+                </motion.div>
+                 <motion.div variants={cardVariants} initial="hidden" animate="visible" className="col-span-1 lg:col-span-3">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                🤖 AI Insights
+                                {aiInsights?.lowStockItems > 0 && (
+                                    <Badge variant="destructive" className="text-xs">
+                                        {aiInsights.lowStockItems} Low Stock
+                                    </Badge>
+                                )}
+                            </CardTitle>
+                            <CardDescription>Smart inventory recommendations</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {aiInsights ? (
+                                <div className="space-y-3">
+                                    <div className="text-sm">
+                                        <strong>Status:</strong> {aiInsights.totalProducts} products monitored
+                                    </div>
+                                    {aiInsights.lowStockProducts?.length > 0 && (
+                                        <div className="space-y-2">
+                                            <div className="text-sm font-medium text-destructive">⚠️ Low Stock Alerts:</div>
+                                            {aiInsights.lowStockProducts.slice(0, 3).map((product: any) => (
+                                                <div key={product.id} className="text-xs bg-destructive/10 p-2 rounded">
+                                                    <strong>{product.name}</strong>: {product.stock} units remaining
+                                                </div>
+                                            ))}
+                                            {aiInsights.lowStockProducts.length > 3 && (
+                                                <div className="text-xs text-muted-foreground">
+                                                    +{aiInsights.lowStockProducts.length - 3} more items
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                    {aiInsights.aiAdvice && (
+                                        <div className="text-xs bg-muted p-2 rounded">
+                                            <strong>AI Recommendation:</strong><br />
+                                            {aiInsights.aiAdvice.split('\n')[0]?.substring(0, 100)}...
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="text-sm text-muted-foreground">
+                                    Loading AI insights...
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 </motion.div>
