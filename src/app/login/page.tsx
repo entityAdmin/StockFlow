@@ -34,33 +34,41 @@ export default function LoginPage() {
     try {
       // Check for admin credentials
       if (email === "collinslagat1901@gmail.com" && password === "123456789Q") {
+        // First try to login normally
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         })
 
         if (error) {
-          // If admin user doesn't exist, create it
+          // If admin user doesn't exist, create it via API
           if (error.message.includes("Invalid login credentials")) {
-            const { error: signUpError } = await supabase.auth.signUp({
-              email: "collinslagat1901@gmail.com",
-              password: "123456789Q",
-              options: {
-                data: {
-                  full_name: "Admin User",
-                }
+            const response = await fetch('/api/admin', {
+              method: 'POST',
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+              // Now try to login again
+              const { error: loginError } = await supabase.auth.signInWithPassword({
+                email,
+                password,
+              });
+
+              if (loginError) {
+                setError("Admin account created but login failed. Please try again.");
+              } else {
+                router.push("/");
               }
-            })
-            if (signUpError) {
-              setError("Failed to create admin account. Please contact support.")
             } else {
-              setError("Admin account created. Please check your email to verify, then try logging in again.")
+              setError("Failed to create admin account. Please contact support.");
             }
           } else {
-            setError(error.message)
+            setError(error.message);
           }
         } else {
-          router.push("/")
+          router.push("/");
         }
       } else {
         // Regular user login
