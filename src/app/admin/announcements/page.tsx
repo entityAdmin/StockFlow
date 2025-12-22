@@ -18,6 +18,8 @@ const announcements = [
     { title: "Upcoming Holiday Hours", posted: "Oct 01, 2025", status: "Scheduled", audience: "All Clients" },
 ]
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminAnnouncementsPage() {
   return (
     <div className="flex flex-col gap-6">

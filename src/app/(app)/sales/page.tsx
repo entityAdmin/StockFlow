@@ -18,6 +18,8 @@ type CartItem = Product & {
     quantity: number;
 };
 
+export const dynamic = 'force-dynamic';
+
 export default function SalesPage() {
     const [user, setUser] = useState<any>(null);
     const [profile, setProfile] = useState<UserProfile | null>(null);

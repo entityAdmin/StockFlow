@@ -102,6 +102,8 @@ function AiReorderSuggestion({ product }: { product: Product }) {
 }
 
 
+export const dynamic = 'force-dynamic';
+
 export default function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);

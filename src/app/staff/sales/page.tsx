@@ -39,6 +39,8 @@ type CartItem = Product & {
   quantity: number;
 };
 
+export const dynamic = 'force-dynamic';
+
 export default function StaffSalesPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [products, setProducts] = useState<Product[]>([]);

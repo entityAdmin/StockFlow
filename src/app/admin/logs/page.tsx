@@ -31,6 +31,8 @@ const logs = [
   { timestamp: "2025-10-18 13:55", user: "jane.doe@example.com", action: "Login Attempt", ip: "192.168.1.1", result: "Failed" },
 ];
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminLogsPage() {
   return (
     <div className="flex flex-col gap-6">

@@ -19,6 +19,8 @@ const cardVariants = {
     visible: { y: 0, opacity: 1, transition: { duration: 0.5 } }
 };
 
+export const dynamic = 'force-dynamic';
+
 export default function StaffDashboardPage() {
     const [user, setUser] = useState<any>(null);
     const [profile, setProfile] = useState<UserProfile | null>(null);

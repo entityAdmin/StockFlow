@@ -23,6 +23,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminSettingsPage() {
   return (
     <div className="flex flex-col gap-6">

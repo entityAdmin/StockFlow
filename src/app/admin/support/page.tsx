@@ -26,6 +26,8 @@ const tickets = [
     { id: "#TK-0260", client: "Style Emporium", avatar: "https://i.pravatar.cc/150?u=style", subject: "Question about reporting features", priority: "Low", status: "Resolved", updated: "1d ago" },
 ]
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminSupportPage() {
   return (
     <div className="flex flex-col gap-6">

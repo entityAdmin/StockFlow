@@ -50,6 +50,8 @@ function StockBadge({ stock }: { stock: number }) {
   return <Badge variant="secondary" className="bg-green-500/80 text-white hover:bg-green-500/90">In Stock</Badge>;
 }
 
+export const dynamic = 'force-dynamic';
+
 export default function StaffInventoryPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [products, setProducts] = useState<Product[]>([]);

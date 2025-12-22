@@ -42,6 +42,8 @@ const errorSourcesData = [
 ];
 
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminReportsPage() {
   return (
     <div className="flex flex-col gap-6">

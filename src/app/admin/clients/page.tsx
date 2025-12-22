@@ -30,6 +30,8 @@ const clients = [
 ];
 
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminClientsPage() {
   return (
     <div className="flex flex-col gap-6">

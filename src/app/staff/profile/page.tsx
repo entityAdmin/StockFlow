@@ -16,6 +16,8 @@ import { Switch } from "@/components/ui/switch";
 import { User, ShieldCheck, Bell, Palette, LifeBuoy, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
+export const dynamic = 'force-dynamic';
+
 export default function StaffProfilePage() {
 
   return (

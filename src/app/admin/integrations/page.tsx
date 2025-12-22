@@ -18,6 +18,8 @@ const integrations = [
     { name: "Google Cloud Backup", status: "Disconnected", lastSync: "2d ago", successRate: "N/A" },
 ]
 
+export const dynamic = 'force-dynamic';
+
 export default function AdminIntegrationsPage() {
   return (
     <div className="flex flex-col gap-6">

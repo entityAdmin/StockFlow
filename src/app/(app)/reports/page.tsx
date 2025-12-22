@@ -79,6 +79,7 @@ const staffPerformanceConfig = {
     sales: { label: "Sales", color: "hsl(var(--primary))" }
 } satisfies ChartConfig;
 
+export const dynamic = 'force-dynamic';
 
 export default function ReportsPage() {
   const [user, setUser] = useState<any>(null);
