@@ -28,9 +28,11 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import AppLogo from "@/components/app-logo";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2, AlertCircle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/lib/supabase";
+import { motion, AnimatePresence } from "framer-motion";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const passwordStrength = (password: string) => {
     let score = 0;
@@ -83,6 +85,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -104,39 +107,82 @@ export default function SignupPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setError(null);
-    const { error } = await supabase.auth.signUp({
-      email: values.email,
-      password: values.password,
-      options: {
-        data: {
-          full_name: `${values.firstName} ${values.lastName}`,
-          // You can add other metadata here if needed
-        }
-      }
-    });
+    setIsLoading(true);
 
-    if (error) {
-      setError(error.message);
-    } else {
-      // On successful signup, Supabase sends a confirmation email.
-      // Redirect the user to a page that tells them to check their email.
-      router.push('/confirm-email');
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: values.email,
+        password: values.password,
+        options: {
+          data: {
+            full_name: `${values.firstName} ${values.lastName}`,
+            // You can add other metadata here if needed
+          }
+        }
+      });
+
+      if (error) {
+        setError(error.message);
+      } else {
+        // On successful signup, Supabase sends a confirmation email.
+        // Redirect the user to a page that tells them to check their email.
+        router.push('/confirm-email');
+      }
+    } catch (err) {
+      setError("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-muted/40 p-4 sm:p-6 md:p-8">
-      <div className="w-full max-w-2xl p-4 sm:p-8 bg-card text-card-foreground rounded-lg shadow-lg">
-        <div className="text-center mb-8">
-            <AppLogo className="justify-center mb-2" />
-            <h1 className="text-3xl font-bold font-headline">Create your StockFlow Account</h1>
-            <p className="text-muted-foreground">Join us to streamline your inventory and sales.</p>
-        </div>
+      <motion.div
+        className="w-full max-w-2xl p-4 sm:p-8 bg-card text-card-foreground rounded-lg shadow-lg"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <motion.div
+          className="text-center mb-8"
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.2, duration: 0.3 }}
+        >
+          <AppLogo className="justify-center mb-2" />
+          <h1 className="text-3xl font-bold font-headline">Create your StockFlow Account</h1>
+          <p className="text-muted-foreground">Join us to streamline your inventory and sales.</p>
+        </motion.div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-            <div className="grid md:grid-cols-2 gap-6">
+          <motion.form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-6"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3, duration: 0.3 }}
+          >
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <motion.div
+              className="grid md:grid-cols-2 gap-6"
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.4, duration: 0.3 }}
+            >
                  <FormField
                     control={form.control}
                     name="firstName"
@@ -144,7 +190,7 @@ export default function SignupPage() {
                         <FormItem>
                         <FormLabel>First Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="John" {...field} />
+                            <Input placeholder="John" {...field} disabled={isLoading} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -157,40 +203,58 @@ export default function SignupPage() {
                         <FormItem>
                         <FormLabel>Last Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="Doe" {...field} />
+                            <Input placeholder="Doe" {...field} disabled={isLoading} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
                 />
-            </div>
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email Address</FormLabel>
-                  <FormControl>
-                    <Input type="email" placeholder="john.doe@example.com" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone Number (Optional)</FormLabel>
-                  <FormControl>
-                    <Input type="tel" placeholder="+254 712 345 678" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid md:grid-cols-2 gap-6">
+            </motion.div>
+            <motion.div
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.3 }}
+            >
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Address</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="john.doe@example.com" {...field} disabled={isLoading} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.6, duration: 0.3 }}
+            >
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone Number (Optional)</FormLabel>
+                    <FormControl>
+                      <Input type="tel" placeholder="+254 712 345 678" {...field} disabled={isLoading} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </motion.div>
+            <motion.div
+              className="grid md:grid-cols-2 gap-6"
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.7, duration: 0.3 }}
+            >
                 <FormField
                     control={form.control}
                     name="password"
@@ -228,8 +292,13 @@ export default function SignupPage() {
                         </FormItem>
                     )}
                 />
-            </div>
-             <div className="grid md:grid-cols-2 gap-6">
+            </motion.div>
+             <motion.div
+               className="grid md:grid-cols-2 gap-6"
+               initial={{ x: -20, opacity: 0 }}
+               animate={{ x: 0, opacity: 1 }}
+               transition={{ delay: 0.8, duration: 0.3 }}
+             >
                 <FormField
                     control={form.control}
                     name="location"
@@ -256,18 +325,24 @@ export default function SignupPage() {
                         </FormItem>
                     )}
                 />
-            </div>
-            <FormField
-              control={form.control}
-              name="terms"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
+            </motion.div>
+            <motion.div
+              initial={{ x: -20, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              transition={{ delay: 0.9, duration: 0.3 }}
+            >
+              <FormField
+                control={form.control}
+                name="terms"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        disabled={isLoading}
+                      />
+                    </FormControl>
                   <div className="space-y-1 leading-none">
                     <FormLabel>
                       I agree to the{" "}
@@ -303,18 +378,37 @@ export default function SignupPage() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full text-lg h-12" disabled={!form.formState.isValid}>
-              Create Account
-            </Button>
-          </form>
+            </motion.div>
+            <motion.div
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 1.0, duration: 0.3 }}
+            >
+              <Button type="submit" className="w-full text-lg h-12" disabled={!form.formState.isValid || isLoading}>
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Creating Account...
+                  </>
+                ) : (
+                  "Create Account"
+                )}
+              </Button>
+            </motion.div>
+          </motion.form>
         </Form>
-        <div className="mt-6 text-center text-sm">
+        <motion.div
+          className="mt-6 text-center text-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.1, duration: 0.3 }}
+        >
           Already have an account?{" "}
           <Link href="/login" className="font-semibold text-primary hover:underline">
             Sign In
           </Link>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 }

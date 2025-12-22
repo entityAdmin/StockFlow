@@ -12,7 +12,7 @@ import { Search, PlusCircle, MinusCircle, X, CreditCard } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { getProducts, createSale } from '@/lib/data';
 import type { Product } from '@/lib/types';
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import { createClient } from '@/utils/supabase/client';
 
 type CartItem = Product & {
     quantity: number;
@@ -24,7 +24,7 @@ export default function SalesPage() {
     const [cartItems, setCartItems] = useState<CartItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
-    const supabase = createClientComponentClient();
+    const supabase = createClient();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -85,24 +85,13 @@ export default function SalesPage() {
             })),
         };
         
-        // This is a simplified version. In a real app, you would have a dedicated function for this.
-        const { data, error } = await supabase.from('sales').insert([{ total, user_id: user.id, payment_method: 'Card' }]).select().single();
-        if (error || !data) {
+        try {
+            await createSale(saleData);
+            // Clear cart after sale
+            setCartItems([]);
+        } catch (error) {
             console.error('Error creating sale:', error);
-            return;
         }
-        
-        const saleItemsData = cartItems.map(item => ({
-            sale_id: data.id,
-            product_id: item.id,
-            quantity: item.quantity,
-            price: item.price,
-        }));
-        
-        await supabase.from('sale_items').insert(saleItemsData);
-
-        // Clear cart after sale
-        setCartItems([]);
     };
 
     const filteredProducts = products.filter(product =>

@@ -10,7 +10,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { LineChart, XAxis, YAxis, Line, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from "recharts";
 import { getProducts, getSales, getUserProfile, getMonthlySalesChartData } from '@/lib/data';
 import type { Product, Sale, UserProfile } from '@/lib/types';
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import { createClient } from '@/utils/supabase/client';
 
 const cardVariants = {
     hidden: { y: 20, opacity: 0 },
@@ -24,7 +24,7 @@ export default function DashboardPage() {
     const [sales, setSales] = useState<Sale[]>([]);
     const [chartData, setChartData] = useState<{ date: string, sales: number }[]>([]);
     const [loading, setLoading] = useState(true);
-    const supabase = createClientComponentClient();
+    const supabase = createClient();
 
     useEffect(() => {
         const fetchData = async () => {

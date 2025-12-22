@@ -27,11 +27,13 @@ import {
   MinusCircle,
   X,
   CreditCard,
+  Package,
 } from "lucide-react";
-import { products } from "@/lib/data";
-import { Badge } from "@/components/ui/badge";
-import { useState } from "react";
+import { getProducts } from "@/lib/data";
 import type { Product } from "@/lib/types";
+import { createClient } from '@/utils/supabase/client';
+import { Badge } from "@/components/ui/badge";
+import { useState, useEffect } from "react";
 
 type CartItem = Product & {
   quantity: number;
@@ -39,6 +41,27 @@ type CartItem = Product & {
 
 export default function StaffSalesPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const productsData = await getProducts(user.id);
+        setProducts(productsData);
+      }
+      setLoading(false);
+    };
+
+    fetchProducts();
+  }, [supabase]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   const subtotal = cartItems.reduce(
     (acc, item) => acc + item.price * item.quantity,
@@ -113,14 +136,19 @@ export default function StaffSalesPage() {
                 {products.map((product) => (
                   <TableRow key={product.id}>
                     <TableCell>
-                      <Image
-                        src={product.imageUrl}
-                        alt={product.name}
-                        width={48}
-                        height={48}
-                        className="rounded-md object-cover"
-                        data-ai-hint={product.imageHint}
-                      />
+                      {product.imageUrl ? (
+                        <Image
+                          src={product.imageUrl}
+                          alt={product.name}
+                          width={48}
+                          height={48}
+                          className="rounded-md object-cover"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 bg-gray-200 rounded-md flex items-center justify-center">
+                          <Package className="w-6 h-6 text-gray-400" />
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>
                     <TableCell>
@@ -160,14 +188,19 @@ export default function StaffSalesPage() {
                 key={item.id}
                 className="grid grid-cols-[64px_1fr_auto] items-center gap-4"
               >
-                <Image
-                  alt={item.name}
-                  className="rounded-md object-cover aspect-square"
-                  height={64}
-                  src={item.imageUrl}
-                  width={64}
-                  data-ai-hint={item.imageHint}
-                />
+                {item.imageUrl ? (
+                  <Image
+                    alt={item.name}
+                    className="rounded-md object-cover aspect-square"
+                    height={64}
+                    src={item.imageUrl}
+                    width={64}
+                  />
+                ) : (
+                  <div className="w-16 h-16 bg-gray-200 rounded-md flex items-center justify-center">
+                    <Package className="w-8 h-8 text-gray-400" />
+                  </div>
+                )}
                 <div className="grid gap-1">
                   <p className="font-semibold leading-tight">{item.name}</p>
                   <div className="flex items-center gap-2">

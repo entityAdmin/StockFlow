@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -25,7 +25,9 @@ import {
   CartesianGrid,
 } from "@/components/ui/chart";
 import { ChartConfig } from "@/components/ui/chart";
-import { salesDataForChart, products } from "@/lib/data";
+import { getProducts, getSales, getMonthlySalesChartData } from "@/lib/data";
+import type { Product, Sale } from "@/lib/types";
+import { createClient } from '@/utils/supabase/client';
 import {
   Select,
   SelectContent,
@@ -53,8 +55,6 @@ const salesChartConfig = {
   },
 } satisfies ChartConfig;
 
-const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
-
 const stockDistributionConfig = {
   furniture: { label: "Furniture", color: "hsl(var(--chart-1))" },
   electronics: { label: "Electronics", color: "hsl(var(--chart-2))" },
@@ -62,35 +62,11 @@ const stockDistributionConfig = {
   kitchenware: { label: "Kitchenware", color: "hsl(var(--chart-4))" },
 } satisfies ChartConfig;
 
-const stockDistributionData = [
-    { name: 'Furniture', value: products.filter(p => p.category === 'Furniture').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-furniture)' },
-    { name: 'Electronics', value: products.filter(p => p.category === 'Electronics').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-electronics)' },
-    { name: 'Lighting', value: products.filter(p => p.category === 'Lighting').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-lighting)' },
-    { name: 'Kitchenware', value: products.filter(p => p.category === 'Kitchenware').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-kitchenware)' },
-].filter(d => d.value > 0);
-
-
 const paymentTypeConfig = {
     card: { label: "Card", color: "hsl(var(--chart-1))" },
     cash: { label: "Cash", color: "hsl(var(--chart-2))" },
     mobile: { label: "Mobile", color: "hsl(var(--chart-3))" },
 } satisfies ChartConfig;
-
-const paymentTypeData = [
-    { name: 'Card', value: 1, fill: 'var(--color-card)' },
-    { name: 'Cash', value: 1, fill: 'var(--color-cash)' },
-    { name: 'Mobile', value: 1, fill: 'var(--color-mobile)' },
-];
-
-const lowStockCount = products.filter(p => p.stock > 0 && p.stock <= 10).length;
-const outOfStockCount = products.filter(p => p.stock === 0).length;
-const inStockCount = products.length - lowStockCount - outOfStockCount;
-
-const inventoryHealthData = [
-  { status: 'In Stock', value: inStockCount, fill: 'hsl(var(--chart-1))' },
-  { status: 'Low Stock', value: lowStockCount, fill: 'hsl(var(--chart-2))' },
-  { status: 'Out of Stock', value: outOfStockCount, fill: 'hsl(var(--destructive))' },
-]
 
 const staffPerformanceData = [
     { name: 'Alice', sales: 4500 },
@@ -105,6 +81,63 @@ const staffPerformanceConfig = {
 
 
 export default function ReportsPage() {
+  const [user, setUser] = useState<any>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [salesDataForChart, setSalesDataForChart] = useState<{ date: string, sales: number }[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setUser(user);
+        const [productsData, salesData, chartData] = await Promise.all([
+          getProducts(user.id),
+          getSales(user.id),
+          getMonthlySalesChartData(user.id)
+        ]);
+        setProducts(productsData);
+        setSales(salesData);
+        setSalesDataForChart(chartData);
+      }
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [supabase]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
+
+  const stockDistributionData = [
+    { name: 'Furniture', value: products.filter(p => p.category === 'Furniture').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-furniture)' },
+    { name: 'Electronics', value: products.filter(p => p.category === 'Electronics').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-electronics)' },
+    { name: 'Lighting', value: products.filter(p => p.category === 'Lighting').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-lighting)' },
+    { name: 'Kitchenware', value: products.filter(p => p.category === 'Kitchenware').reduce((s, p) => s + p.stock, 0), fill: 'var(--color-kitchenware)' },
+  ].filter(d => d.value > 0);
+
+  const lowStockCount = products.filter(p => p.stock > 0 && p.stock <= 10).length;
+  const outOfStockCount = products.filter(p => p.stock === 0).length;
+  const inStockCount = products.length - lowStockCount - outOfStockCount;
+
+  const inventoryHealthData = [
+    { status: 'In Stock', value: inStockCount, fill: 'hsl(var(--chart-1))' },
+    { status: 'Low Stock', value: lowStockCount, fill: 'hsl(var(--chart-2))' },
+    { status: 'Out of Stock', value: outOfStockCount, fill: 'hsl(var(--destructive))' },
+  ]
+
+  const paymentTypeData = [
+    { name: 'Card', value: sales.filter(s => s.paymentMethod === 'Card').length, fill: 'var(--color-card)' },
+    { name: 'Cash', value: sales.filter(s => s.paymentMethod === 'Cash').length, fill: 'var(--color-cash)' },
+    { name: 'Mobile', value: sales.filter(s => s.paymentMethod === 'Mobile').length, fill: 'var(--color-mobile)' },
+  ].filter(d => d.value > 0);
+
   return (
     <div className="flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -258,7 +291,13 @@ export default function ReportsPage() {
                     {products.slice(0,4).map((p, i) => (
                         <TableRow key={p.id}>
                             <TableCell className="flex items-center gap-4">
-                                <Image src={p.imageUrl} alt={p.name} width={40} height={40} className="rounded-md object-cover" data-ai-hint={p.imageHint} />
+                                {p.imageUrl ? (
+                                  <Image src={p.imageUrl} alt={p.name} width={40} height={40} className="rounded-md object-cover" />
+                                ) : (
+                                  <div className="w-10 h-10 bg-gray-200 rounded-md flex items-center justify-center">
+                                    <Package className="w-6 h-6 text-gray-400" />
+                                  </div>
+                                )}
                                 <span className="font-medium">{p.name}</span>
                             </TableCell>
                             <TableCell className="text-right">${(p.price * (20 - i*2)).toFixed(2)}</TableCell>

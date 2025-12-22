@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -36,6 +37,11 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
     const { toast } = useToast();
+    const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
+    const [inviteEmail, setInviteEmail] = useState("");
+    const [invitePassword, setInvitePassword] = useState("");
+    const [inviteFullName, setInviteFullName] = useState("");
+    const [isCreating, setIsCreating] = useState(false);
 
     const copyToClipboard = () => {
         navigator.clipboard.writeText("BIZ-001");
@@ -44,6 +50,59 @@ export default function SettingsPage() {
             description: "Business ID has been copied.",
         });
     }
+
+    const handleCreateStaff = async () => {
+        if (!inviteEmail || !invitePassword || !inviteFullName) {
+            toast({
+                title: "Error",
+                description: "Please fill in all fields.",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        setIsCreating(true);
+        try {
+            const response = await fetch('/api/staff', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    email: inviteEmail,
+                    password: invitePassword,
+                    fullName: inviteFullName,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                toast({
+                    title: "Success",
+                    description: "Staff account created successfully.",
+                });
+                setInviteEmail("");
+                setInvitePassword("");
+                setInviteFullName("");
+                setIsInviteDialogOpen(false);
+            } else {
+                toast({
+                    title: "Error",
+                    description: data.error || "Failed to create staff account.",
+                    variant: "destructive",
+                });
+            }
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: "An unexpected error occurred.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsCreating(false);
+        }
+    };
 
   return (
     <div className="flex flex-col gap-6">
@@ -122,39 +181,59 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent>
             <div className="flex justify-end mb-4">
-                <Dialog>
+                <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
                     <DialogTrigger asChild>
-                        <Button><UserPlus className="mr-2 h-4 w-4"/>Invite User</Button>
+                        <Button><UserPlus className="mr-2 h-4 w-4"/>Create Staff Account</Button>
                     </DialogTrigger>
                     <DialogContent>
                         <DialogHeader>
-                            <DialogTitle>Invite User</DialogTitle>
+                            <DialogTitle>Create Staff Account</DialogTitle>
                             <DialogDescription>
-                                Enter the email and role for the new team member.
+                                Create a new staff account for your team member.
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
                             <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="email" className="text-right">Email</Label>
-                                <Input id="email" type="email" placeholder="name@example.com" className="col-span-3" />
+                                <Label htmlFor="fullName" className="text-right">Full Name</Label>
+                                <Input 
+                                    id="fullName" 
+                                    placeholder="John Doe" 
+                                    className="col-span-3"
+                                    value={inviteFullName}
+                                    onChange={(e) => setInviteFullName(e.target.value)}
+                                />
                             </div>
                             <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="role" className="text-right">Role</Label>
-                                <Select>
-                                    <SelectTrigger className="col-span-3">
-                                        <SelectValue placeholder="Select a role" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="admin">Admin</SelectItem>
-                                        <SelectItem value="staff">Staff</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                <Label htmlFor="email" className="text-right">Email</Label>
+                                <Input 
+                                    id="email" 
+                                    type="email" 
+                                    placeholder="staff@example.com" 
+                                    className="col-span-3"
+                                    value={inviteEmail}
+                                    onChange={(e) => setInviteEmail(e.target.value)}
+                                />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="password" className="text-right">Password</Label>
+                                <Input 
+                                    id="password" 
+                                    type="password" 
+                                    placeholder="Enter password" 
+                                    className="col-span-3"
+                                    value={invitePassword}
+                                    onChange={(e) => setInvitePassword(e.target.value)}
+                                />
                             </div>
                         </div>
                         <DialogFooter>
-                            <DialogClose asChild>
-                                <Button type="submit">Send Invitation</Button>
-                            </DialogClose>
+                            <Button 
+                                type="submit" 
+                                onClick={handleCreateStaff}
+                                disabled={isCreating}
+                            >
+                                {isCreating ? "Creating..." : "Create Account"}
+                            </Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>

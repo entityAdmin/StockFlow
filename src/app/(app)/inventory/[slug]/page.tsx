@@ -6,7 +6,9 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { products } from "@/lib/data";
+import { getProductById } from "@/lib/data";
+import type { Product } from "@/lib/types";
+import { createClient } from '@/utils/supabase/client';
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { generateProductDescription } from "@/ai/flows/generate-product-description";
@@ -50,7 +52,7 @@ function AiDescription({ productName }: { productName: string }) {
   );
 }
 
-function AiReorderSuggestion({ product }: { product: (typeof products)[0] }) {
+function AiReorderSuggestion({ product }: { product: Product }) {
   const [suggestion, setSuggestion] = useState<{ reorderQuantity: number; reasoning: string } | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -101,7 +103,27 @@ function AiReorderSuggestion({ product }: { product: (typeof products)[0] }) {
 
 
 export default function ProductDetailPage({ params }: { params: { slug: string } }) {
-  const product = products.find((p) => p.id === params.slug);
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const productData = await getProductById(params.slug);
+        setProduct(productData);
+      }
+      setLoading(false);
+    };
+
+    fetchProduct();
+  }, [params.slug, supabase]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   if (!product) {
     notFound();
@@ -125,14 +147,19 @@ export default function ProductDetailPage({ params }: { params: { slug: string }
         <div className="lg:col-span-2 grid gap-6">
           <Card>
             <CardContent className="p-4 sm:p-6">
-              <Image
-                alt={product.name}
-                className="aspect-video w-full rounded-md object-cover"
-                height="400"
-                src={product.imageUrl}
-                width="600"
-                data-ai-hint={product.imageHint}
-              />
+              {product.imageUrl ? (
+                <Image
+                  alt={product.name}
+                  className="aspect-video w-full rounded-md object-cover"
+                  height="400"
+                  src={product.imageUrl}
+                  width="600"
+                />
+              ) : (
+                <div className="w-full h-64 bg-gray-200 rounded-md flex items-center justify-center">
+                  <Package className="w-16 h-16 text-gray-400" />
+                </div>
+              )}
             </CardContent>
           </Card>
           <Card>

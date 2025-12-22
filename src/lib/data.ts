@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { Product, Sale, UserProfile } from './types';
+import type { Product, Sale, SaleItem, UserProfile } from './types';
 
 // =================================
 // Product Functions
@@ -99,6 +99,50 @@ export async function getSales(userId: string): Promise<Sale[]> {
     return data || [];
 }
 
+export async function createSale(saleData: Omit<Sale, 'id' | 'createdAt' | 'saleItems'> & { saleItems: Omit<SaleItem, 'id' | 'saleId'>[] }): Promise<Sale> {
+    // Insert sale
+    const { data: sale, error: saleError } = await supabase
+        .from('sales')
+        .insert([{
+            total: saleData.total,
+            payment_method: saleData.paymentMethod,
+            user_id: saleData.userId
+        }])
+        .select()
+        .single();
+
+    if (saleError || !sale) {
+        console.error('Error creating sale:', saleError);
+        throw new Error('Could not create sale.');
+    }
+
+    // Insert sale items
+    const saleItemsData = saleData.saleItems.map(item => ({
+        sale_id: sale.id,
+        product_id: item.productId,
+        quantity: item.quantity,
+        price: item.price,
+    }));
+
+    const { error: itemsError } = await supabase
+        .from('sale_items')
+        .insert(saleItemsData);
+
+    if (itemsError) {
+        console.error('Error creating sale items:', itemsError);
+        throw new Error('Could not create sale items.');
+    }
+
+    return {
+        ...sale,
+        saleItems: saleData.saleItems.map((item, index) => ({
+            ...item,
+            id: '', // Will be set by DB, but for type
+            saleId: sale.id
+        }))
+    };
+}
+
 
 // =================================
 // User & Profile Functions
@@ -133,7 +177,7 @@ export async function getMonthlySalesChartData(userId: string): Promise<{ date: 
     }
 
     // Format data for the chart
-    return data.map(item => ({
+    return data.map((item: any) => ({
         date: new Date(item.month_start).toLocaleString('default', { month: 'short' }),
         sales: item.total_sales,
     }));

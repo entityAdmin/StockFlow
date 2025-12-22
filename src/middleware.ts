@@ -13,42 +13,17 @@ export async function middleware(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value
+        getAll() {
+          return request.cookies.getAll()
         },
-        set(name: string, value: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value,
-            ...options,
-          })
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => request.cookies.set(name, value))
           response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
+            request,
           })
-          response.cookies.set({
-            name,
-            value,
-            ...options,
-          })
-        },
-        remove(name: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value: '',
-            ...options,
-          })
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          })
-          response.cookies.set({
-            name,
-            value: '',
-            ...options,
-          })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          )
         },
       },
     }
@@ -64,7 +39,9 @@ export async function middleware(request: NextRequest) {
     .eq('id', user?.id)
     .single()
 
-  const userRole = profile?.role
+  // Check if user is admin by email
+  const isAdmin = user?.email === 'collinslagat1901@gmail.com'
+  const userRole = isAdmin ? 'admin' : (profile?.role || 'client')
 
   // Define routes
   const protectedAdminRoutes = ['/admin', '/admin/dashboard', '/admin/clients', '/admin/settings', '/admin/reports', '/admin/integrations', '/admin/announcements', '/admin/logs', '/admin/support'];

@@ -1,8 +1,8 @@
 
 "use client";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from "next/link";
-import { PlusCircle, File, ScanLine, Filter, FileText, Check, MoreHorizontal } from "lucide-react";
+import { PlusCircle, File, ScanLine, Filter, FileText, Check, MoreHorizontal, Package } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -21,7 +21,9 @@ import {
   CardFooter
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { products } from "@/lib/data";
+import { getProducts } from "@/lib/data";
+import type { Product } from "@/lib/types";
+import { createClient } from '@/utils/supabase/client';
 import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -49,7 +51,28 @@ function StockBadge({ stock }: { stock: number }) {
 }
 
 export default function StaffInventoryPage() {
-  const [selectedProduct, setSelectedProduct] = useState<(typeof products)[0] | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const productsData = await getProducts(user.id);
+        setProducts(productsData);
+      }
+      setLoading(false);
+    };
+
+    fetchProducts();
+  }, [supabase]);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <>
@@ -113,14 +136,19 @@ export default function StaffInventoryPage() {
                 <SheetTrigger asChild key={product.id} onClick={() => setSelectedProduct(product)}>
                 <TableRow className="cursor-pointer">
                   <TableCell className="hidden sm:table-cell">
-                    <Image
-                      alt={product.name}
-                      className="aspect-square rounded-md object-cover"
-                      height="64"
-                      src={product.imageUrl}
-                      width="64"
-                      data-ai-hint={product.imageHint}
-                    />
+                    {product.imageUrl ? (
+                      <Image
+                        alt={product.name}
+                        className="aspect-square rounded-md object-cover"
+                        height="64"
+                        src={product.imageUrl}
+                        width="64"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 bg-gray-200 rounded-md flex items-center justify-center">
+                        <Package className="w-8 h-8 text-gray-400" />
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell className="font-medium">
                      {product.name}
@@ -162,7 +190,13 @@ export default function StaffInventoryPage() {
                 </SheetDescription>
             </SheetHeader>
             <div className="flex flex-col gap-6 p-6">
-                <Image src={selectedProduct.imageUrl} alt={selectedProduct.name} width={500} height={300} className="rounded-lg border aspect-video object-cover" data-ai-hint={selectedProduct.imageHint} />
+                {selectedProduct.imageUrl ? (
+                  <Image src={selectedProduct.imageUrl} alt={selectedProduct.name} width={500} height={300} className="rounded-lg border aspect-video object-cover" />
+                ) : (
+                  <div className="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center">
+                    <Package className="w-16 h-16 text-gray-400" />
+                  </div>
+                )}
                 
                 <Card>
                     <CardHeader>

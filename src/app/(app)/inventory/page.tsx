@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getProducts, createProduct, updateProduct, deleteProduct } from '@/lib/data';
 import type { Product } from '@/lib/types';
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import { createClient } from '@/utils/supabase/client';
 import Image from "next/image";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -34,7 +34,7 @@ export default function InventoryPage() {
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [newProduct, setNewProduct] = useState({ name: '', sku: '', price: 0, stock: 0, category: '', description: '' });
-    const supabase = createClientComponentClient();
+    const supabase = createClient();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -53,7 +53,7 @@ export default function InventoryPage() {
 
     const handleCreateProduct = async () => {
         if (!user) return;
-        const createdProduct = await createProduct({ ...newProduct, userId: user.id });
+        const createdProduct = await createProduct({ ...newProduct, userId: user.id, imageUrl: null });
         setProducts([...products, createdProduct]);
     };
 
